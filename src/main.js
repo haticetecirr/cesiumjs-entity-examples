@@ -88,3 +88,39 @@ panel
       panel.log("path.relativeTo =", k, "| leadTime = trailTime = 120 (tüm yol)");
     },
   );
+
+// Uçuş evrelerine göre renk değiştiren zaman aralıklı materyal.
+function phaseMaterial() {
+  const t = (s) => Cesium.JulianDate.addSeconds(flight.start, s, new Cesium.JulianDate());
+  const intervals = new Cesium.TimeIntervalCollection([
+    new Cesium.TimeInterval({ start: t(0), stop: t(40), data: new Cesium.ColorMaterialProperty(Cesium.Color.LIME) }),
+    new Cesium.TimeInterval({ start: t(40), stop: t(80), isStartIncluded: false, data: new Cesium.ColorMaterialProperty(Cesium.Color.ORANGE) }),
+    new Cesium.TimeInterval({ start: t(80), stop: t(120), isStartIncluded: false, data: new Cesium.ColorMaterialProperty(Cesium.Color.RED) }),
+  ]);
+  const material = new Cesium.CompositeMaterialProperty();
+  material.intervals.addInterval(intervals.get(0));
+  material.intervals.addInterval(intervals.get(1));
+  material.intervals.addInterval(intervals.get(2));
+  return material;
+}
+
+panel
+  .section(
+    "Materyal modu",
+    "Zamana göre değişen bir materyal (0–40 s yeşil, 40–80 s turuncu, 80–120 s kırmızı) seçilir. " +
+      "WHOLE: yolun tamamı o anki renkte çizilir. PORTIONS: her parça kendi zamanındaki renkte çizilir.",
+  )
+  .select(
+    "materialMode",
+    { "undefined (WHOLE)": undefined, WHOLE: Cesium.PathMode.WHOLE, PORTIONS: Cesium.PathMode.PORTIONS },
+    "undefined (WHOLE)",
+    (v, k) => {
+      g.material = phaseMaterial();
+      g.materialMode = v;
+      g.leadTime = 120;
+      g.trailTime = 120;
+      panel.log("path.materialMode =", k, "| material = CompositeMaterialProperty (3 evre)");
+    },
+  );
+
+panel.log("Path oluşturuldu. Uçuş:", flight.start, "→", flight.stop);
