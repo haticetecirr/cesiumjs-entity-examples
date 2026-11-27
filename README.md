@@ -74,6 +74,12 @@ istenirse:
 2. `.env.example` dosyasını `.env` olarak kopyalayın.
 3. `VITE_CESIUM_ION_TOKEN=` satırına token'ı yazın ve `npm run dev` komutunu yeniden başlatın.
 
+## Kullanılan veriler
+
+- Altlık harita: © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları.
+- İHA modeli: `public/models/CesiumDrone.glb`, CesiumGS örnek verisi, CC-BY 4.0 (Analytical Graphics, Inc., Ed Mackey).
+  Ayrıntılar: [public/models/README.md](public/models/README.md).
+
 ## Proje yapısı
 
 ```
