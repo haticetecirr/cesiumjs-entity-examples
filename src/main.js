@@ -50,3 +50,36 @@ panel
     viewer.selectedEntity = uav;
     panel.log("entity.description =", k, "| sayfa başlığı:", document.title);
   });
+
+let altitude = 300;
+let battery = 82;
+const liveDescription = new Cesium.CallbackProperty(
+  () => `
+  <table class="cesium-infoBox-defaultTable">
+    <tr><th>Saat</th><td>${new Date().toLocaleTimeString("tr-TR")}</td></tr>
+    <tr><th>İrtifa</th><td>${altitude.toFixed(1)} m</td></tr>
+    <tr><th>Batarya</th><td>%${battery.toFixed(1)}</td></tr>
+  </table>`,
+  false,
+);
+setInterval(() => {
+  altitude = 300 + 20 * Math.sin(Date.now() / 2000);
+  battery = Math.max(0, battery - 0.05);
+}, 250);
+
+panel
+  .section("Dinamik içerik", "CallbackProperty her karede yeniden hesaplanır; InfoBox canlı telemetri gibi güncellenir.")
+  .button("Canlı telemetri (CallbackProperty)", () => {
+    uav.description = liveDescription;
+    viewer.selectedEntity = undefined;
+    viewer.selectedEntity = uav;
+    panel.log("entity.description = CallbackProperty (saat, irtifa, batarya her saniye değişir)");
+  })
+  .button("Değeri oku (getValue)", () => {
+    const html = uav.description?.getValue(viewer.clock.currentTime);
+    panel.log("description.getValue() →", html ? html.replace(/\s+/g, " ").trim().slice(0, 160) + "…" : "undefined");
+  });
+
+viewer.selectedEntityChanged.addEventListener((e) => {
+  if (e) panel.log("InfoBox açıldı → başlık:", e.name);
+});
