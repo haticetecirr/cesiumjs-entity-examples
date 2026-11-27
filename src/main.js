@@ -47,3 +47,34 @@ panel
     g.innerRadii = v ? new Cesium.Cartesian3(v, v, v) : undefined;
     panel.log("ellipsoid.innerRadii =", v ? `Cartesian3(${v}, ${v}, ${v})` : "undefined");
   });
+
+const deg = Cesium.Math.toRadians;
+const angleSlider = (name, min, max, value) =>
+  panel.slider(name, { min, max, step: 5, value, hint: "derece" }, (d) => {
+    g[name] = deg(d);
+    panel.log(`ellipsoid.${name} =`, `${deg(d).toFixed(3)} rad (${d}°)`);
+  });
+
+panel.section(
+  "Kesme açıları",
+  "Clock: yatay düzlemde (azimut) 0°–360°. Cone: dikey eksenden (zenit) itibaren 0°–180°. " +
+    "maximumCone = 90° yarım küre (kubbe) verir.",
+);
+angleSlider("minimumClock", 0, 360, 0);
+angleSlider("maximumClock", 0, 360, 360);
+angleSlider("minimumCone", 0, 180, 0);
+angleSlider("maximumCone", 0, 180, 180);
+panel
+  .button("Kubbe (maximumCone = 90°)", () => {
+    g.minimumCone = 0;
+    g.maximumCone = deg(90);
+    panel.log("ellipsoid.maximumCone = 90° → kubbe");
+  })
+  .button("Radar dilimi", () => {
+    g.minimumClock = deg(-30);
+    g.maximumClock = deg(30);
+    g.minimumCone = deg(45);
+    g.maximumCone = deg(90);
+    g.innerRadii = new Cesium.Cartesian3(50, 50, 50);
+    panel.log("clock: -30°…30°, cone: 45°…90°, innerRadii: 50 → radar dilimi");
+  });
