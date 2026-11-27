@@ -49,3 +49,11 @@ panel
   });
 
 flyHome(viewer, { range: 2000, pitch: -35, heading: 30 });
+
+panel
+  .section(
+    "Yükseklik referansı",
+    "Kutunun merkezi 75 m yükseklikte. CLAMP_TO_GROUND kutunun merkezini yere indirir (yarısı yerin altında kalır), " +
+      "RELATIVE_TO_GROUND 75 m'yi zeminden itibaren ölçer.",
+  )
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "box"));
