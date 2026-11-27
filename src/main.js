@@ -72,3 +72,7 @@ panel
     g.maximumHeights = Array.from({ length: count() }, (_, i) => (i % 2 ? 600 : 200));
     panel.log("wall.maximumHeights =", JSON.stringify(g.maximumHeights.getValue()));
   });
+
+panel
+  .section("Çözünürlük", "Noktalar arasında ara nokta aralığı (radyan). Kısa mesafelerde etkisi azdır.")
+  .slider("granularity", { min: 0.001, max: 0.5, step: 0.001, value: 0.017 }, panel.setter(g, "granularity", "wall"));
