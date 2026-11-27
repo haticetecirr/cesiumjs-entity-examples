@@ -76,3 +76,11 @@ panel
 panel
   .section("Çözünürlük", "Noktalar arasında ara nokta aralığı (radyan). Kısa mesafelerde etkisi azdır.")
   .slider("granularity", { min: 0.001, max: 0.5, step: 0.001, value: 0.017 }, panel.setter(g, "granularity", "wall"));
+
+panel
+  .section("Dolgu ve kenar")
+  .checkbox("fill", true, panel.setter(g, "fill", "wall"))
+  .select("material", surfaceMaterials(Cesium.Color.RED), "Color (yarı saydam)", panel.setter(g, "material", "wall"))
+  .checkbox("outline", false, panel.setter(g, "outline", "wall"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "wall"))
+  .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "wall"));
