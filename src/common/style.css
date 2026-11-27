@@ -23,6 +23,9 @@ body,
   font-size: 13px;
   z-index: 10;
 }
+.has-timeline .demo-panel {
+  max-height: calc(100% - 150px);
+}
 .demo-panel.is-collapsed .demo-panel__body {
   display: none;
 }
