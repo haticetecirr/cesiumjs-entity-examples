@@ -57,6 +57,8 @@ export function createPanel({ title, description, docUrl }) {
     if (typeof value === "number" || typeof value === "boolean") return String(value);
     if (value instanceof Cesium.JulianDate) return Cesium.JulianDate.toIso8601(value, 0);
     if (value instanceof Cesium.Color) return value.toCssColorString();
+    const typeName = value.constructor?.name;
+    if (typeName && /Property|Graphics|Entity$/.test(typeName)) return typeName;
     try {
       return JSON.stringify(value);
     } catch {
@@ -177,6 +179,20 @@ export function createPanel({ title, description, docUrl }) {
       p.innerHTML = html;
       container.appendChild(p);
       return api;
+    },
+
+    /**
+     * target[name] = değer ataması yapan ve bunu Çıktı kutusuna yazan bir
+     * fonksiyon döndürür. Kontrollerin onChange parametresi olarak kullanılır.
+     * Açılır listelerde değer yerine seçilen etiket yazılır.
+     *
+     * @example panel.slider("width", {...}, panel.setter(entity.polyline, "width", "polyline"))
+     */
+    setter(target, name, prefix) {
+      return (value, key) => {
+        target[name] = value;
+        api.log(`${prefix ? `${prefix}.` : ""}${name} =`, key ?? value);
+      };
     },
 
     /** Hem tarayıcı konsoluna hem ekrandaki Çıktı kutusuna yazar. */
