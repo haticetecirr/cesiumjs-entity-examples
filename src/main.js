@@ -1,39 +1,47 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import {
+  CLASSIFICATION_TYPE,
+  DISTANCE_DISPLAY,
+  HEIGHT_REFERENCE,
+  SHADOW_MODE,
+} from "./common/options.js";
+import { surfaceMaterials } from "./common/materials.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.ellipse → EllipseGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/EllipseGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.ellipse",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>EllipseGraphics</code>: <code>position</code> merkezli, yüzeye paralel elips veya daire çizer. " +
+    "İHA'nın uçuş yasak bölgesi ya da bekleme (loiter) alanı gibi düşünülebilir.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/EllipseGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const zone = viewer.entities.add({
+  name: "Uçuş bölgesi",
+  position: offset(0, 0, 0),
+  ellipse: {
+    show: true,
+    semiMajorAxis: 800,
+    semiMinorAxis: 500,
+    material: Cesium.Color.RED.withAlpha(0.5),
   },
 });
+const g = zone.ellipse;
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel", "Yarı eksenler metre. semiMajorAxis ≥ semiMinorAxis olmalıdır; eşitse daire olur.")
+  .checkbox("show", true, panel.setter(g, "show", "ellipse"))
+  .slider("semiMajorAxis", { min: 50, max: 1500, step: 10, value: 800 }, (v) => {
+    g.semiMajorAxis = Math.max(v, g.semiMinorAxis.getValue());
+    panel.log("ellipse.semiMajorAxis =", g.semiMajorAxis.getValue());
+  })
+  .slider("semiMinorAxis", { min: 50, max: 1500, step: 10, value: 500 }, (v) => {
+    g.semiMinorAxis = Math.min(v, g.semiMajorAxis.getValue());
+    panel.log("ellipse.semiMinorAxis =", g.semiMinorAxis.getValue());
+  });
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 3500, pitch: -45 });
