@@ -84,3 +84,14 @@ panel
   .checkbox("outline", false, panel.setter(g, "outline", "wall"))
   .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "wall"))
   .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "wall"));
+
+panel
+  .section("Gölge ve görünürlük")
+  .select("shadows", SHADOW_MODE, "DISABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("wall.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "wall"));
+
+panel.log("Wall oluşturuldu. Nokta sayısı:", count());
