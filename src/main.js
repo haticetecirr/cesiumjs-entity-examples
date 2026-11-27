@@ -69,3 +69,11 @@ panel
   .slider("heading", { min: 0, max: 360, step: 5, value: 0, hint: "derece (yatay dönüş)" }, (v) => { hpr.heading = v; applyHpr(); })
   .slider("pitch", { min: -90, max: 90, step: 5, value: 0, hint: "derece (burun yukarı/aşağı)" }, (v) => { hpr.pitch = v; applyHpr(); })
   .slider("roll", { min: -90, max: 90, step: 5, value: 0, hint: "derece (yatış)" }, (v) => { hpr.roll = v; applyHpr(); });
+
+panel
+  .section("Varsayılan", "orientation verilmezse model, konumdaki yerel doğu-kuzey-yukarı eksenlerine göre (heading 0) çizilir.")
+  .button("orientation = undefined", () => {
+    uav.position = position;
+    uav.orientation = undefined;
+    panel.log("orientation = undefined → varsayılan yönelim; kutu da varsayılana döner");
+  });
