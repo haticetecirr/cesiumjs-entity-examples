@@ -61,3 +61,14 @@ panel
 
 flyHome(viewer, { range: 3000, pitch: -40 });
 logState();
+
+panel.section(
+  "Graphics seviyesi",
+  "Entity.show false iken bu kutuları açmak hiçbir şeyi göstermez: entity.show tüm graphics'leri ezer.",
+);
+for (const key of ["point", "label", "ellipse", "polyline"]) {
+  panel.checkbox(`${key}.show`, true, (v) => {
+    uav[key].show = v;
+    logState();
+  });
+}
