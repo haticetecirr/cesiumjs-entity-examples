@@ -1,15 +1,10 @@
 import { defineConfig } from "vite";
 
-// Cesium, Workers/Assets gibi statik dosyaları bu adresten yükler.
-// Dosyalar scripts/copy-cesium.mjs ile public/cesium klasörüne kopyalanır.
-const cesiumBaseUrl = "cesium";
-
+// Cesium, Workers/Assets gibi statik dosyaları window.CESIUM_BASE_URL adresinden
+// yükler. Bu adres index.html içinde ayarlanır; dosyalar scripts/copy-cesium.mjs
+// ile public/cesium klasörüne kopyalanır.
 export default defineConfig({
+  // Göreli yollar: derleme çıktısı (dist) alt klasörde yayınlansa da çalışır.
   base: "./",
-  define: {
-    // Sayfanın adresine göre çözülür; böylece hem `npm run dev` hem de alt
-    // klasörde yayınlanan `npm run build` çıktısı doğru adresi kullanır.
-    CESIUM_BASE_URL: `new URL("./${cesiumBaseUrl}/", document.baseURI).href`,
-  },
   server: { port: 5173, open: true },
 });
