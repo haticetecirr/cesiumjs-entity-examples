@@ -64,3 +64,22 @@ panel
     panel.log("iha-a1.show =", v, "(yalnızca kendisi)");
     logState();
   });
+
+panel
+  .section("Ebeveyn değiştirme", "parent çalışırken değiştirilebilir. iha-x'i bir filoya bağlayın ve filoyu gizleyin.")
+  .select(
+    "iha-x.parent",
+    { "undefined (ebeveyn yok)": undefined, "Filo A": fleetA, "Filo B": fleetB },
+    "undefined (ebeveyn yok)",
+    (v, k) => {
+      loner.parent = v;
+      panel.log("iha-x.parent =", k);
+      logState();
+    },
+  )
+  .button("Çocukları listele", () => {
+    for (const fleet of [fleetA, fleetB]) {
+      const children = viewer.entities.values.filter((e) => e.parent === fleet).map((e) => e.id);
+      panel.log(`${fleet.name} çocukları:`, children.join(", ") || "(yok)");
+    }
+  });
