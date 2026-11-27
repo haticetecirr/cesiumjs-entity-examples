@@ -85,3 +85,20 @@ panel
     g.height = v || undefined;
     panel.log("billboard.height =", g.height?.getValue());
   });
+
+panel
+  .section("Resmin bir bölgesi", "Sprite resmi seçiliyken resmin yalnızca bir parçası (piksel dikdörtgeni) gösterilir.")
+  .select(
+    "imageSubRegion",
+    {
+      "undefined (resmin tamamı)": undefined,
+      "Sol yarı: BoundingRectangle(0, 0, 64, 64)": new Cesium.BoundingRectangle(0, 0, 64, 64),
+      "Sağ yarı: BoundingRectangle(64, 0, 64, 64)": new Cesium.BoundingRectangle(64, 0, 64, 64),
+    },
+    "undefined (resmin tamamı)",
+    (v, k) => {
+      g.image = "images/sprite.svg";
+      g.imageSubRegion = v;
+      panel.log("billboard.image = images/sprite.svg | billboard.imageSubRegion =", k);
+    },
+  );
