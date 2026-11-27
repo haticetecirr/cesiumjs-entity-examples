@@ -67,3 +67,25 @@ panel
       panel.log(`${e.name.split(":")[0]}.availability =`, list);
     }
   });
+
+const PRESETS = {
+  "20 s – 60 s": () => new Cesium.TimeIntervalCollection([interval(20, 60)]),
+  "0 s – 10 s": () => new Cesium.TimeIntervalCollection([interval(0, 10)]),
+  "Üç kısa aralık (0–10, 40–50, 80–90)": () =>
+    new Cesium.TimeIntervalCollection([interval(0, 10), interval(40, 50), interval(80, 90)]),
+  "ISO 8601 metninden (09:01:00/09:02:00)": () =>
+    Cesium.TimeIntervalCollection.fromIso8601({ iso8601: "2026-01-01T09:01:00Z/2026-01-01T09:02:00Z" }),
+  "undefined (her zaman)": () => undefined,
+};
+
+panel
+  .section("B'nin availability değeri", "Turuncu İHA'nın (B) aralığını değiştirin ve zaman çizelgesini oynatın.")
+  .select("availability", PRESETS, "20 s – 60 s", (v, k) => {
+    uavs[1].availability = v;
+    lastState.delete(uavs[1]);
+    panel.log("B.availability =", k);
+  })
+  .button("Saati 0 s'ye al", () => {
+    viewer.clock.currentTime = start.clone();
+    lastState.clear();
+  });
