@@ -53,3 +53,38 @@ panel
 panel
   .section("Görünürlük")
   .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "path"));
+
+// Doğuya doğru düz giden bir araç: yolu bu araca göre çizmek için.
+const truckPosition = new Cesium.SampledPositionProperty();
+truckPosition.addSample(flight.start, offset(-1500, -1200, 0));
+truckPosition.addSample(flight.stop, offset(1500, -1200, 0));
+viewer.entities.add({
+  id: "arac-1",
+  name: "Yer aracı",
+  position: truckPosition,
+  point: { pixelSize: 12, color: Cesium.Color.LIME, outlineColor: Cesium.Color.BLACK, outlineWidth: 2 },
+  label: { text: "Yer aracı (arac-1)", font: "14px sans-serif", pixelOffset: new Cesium.Cartesian2(0, -20) },
+});
+
+panel
+  .section(
+    "Referans çerçevesi",
+    'relativeTo: yolun hangi çerçevede çizileceği. "FIXED" dünyaya sabit, "INERTIAL" uzaya sabit (dünya dönüşünden bağımsız), ' +
+      "bir entity id'si verilirse yol o entity'ye göre (onunla birlikte hareket ederek) çizilir.",
+  )
+  .select(
+    "relativeTo",
+    {
+      "undefined (FIXED)": undefined,
+      '"FIXED"': "FIXED",
+      '"INERTIAL"': "INERTIAL",
+      '"arac-1" (yeşil araca göre)': "arac-1",
+    },
+    "undefined (FIXED)",
+    (v, k) => {
+      g.relativeTo = v;
+      g.leadTime = 120;
+      g.trailTime = 120;
+      panel.log("path.relativeTo =", k, "| leadTime = trailTime = 120 (tüm yol)");
+    },
+  );
