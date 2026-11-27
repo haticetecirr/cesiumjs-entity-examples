@@ -35,3 +35,35 @@ const uavs = [
 ];
 
 flyHome(viewer, { range: 2500, pitch: -50 });
+
+const seconds = () => Cesium.JulianDate.secondsDifference(viewer.clock.currentTime, start).toFixed(0);
+const lastState = new Map();
+viewer.clock.onTick.addEventListener((clock) => {
+  for (const e of uavs) {
+    const available = e.isAvailable(clock.currentTime);
+    if (lastState.get(e) !== available) {
+      lastState.set(e, available);
+      panel.log(`t = ${seconds()} s → ${e.name}:`, available ? "VAR (çiziliyor)" : "YOK (çizilmiyor)");
+    }
+  }
+});
+
+panel
+  .section("Durum", "Her entity'nin görünür olup olmadığı değiştiğinde Çıktı kutusuna yazılır.")
+  .button("isAvailable(şu an)", () => {
+    panel.log(
+      `t = ${seconds()} s →`,
+      uavs.map((e) => `${e.name.split(":")[0]}: ${e.isAvailable(viewer.clock.currentTime)}`).join(" | "),
+    );
+  })
+  .button("availability aralıklarını yazdır", () => {
+    for (const e of uavs) {
+      const list = e.availability
+        ? [...Array(e.availability.length).keys()]
+            .map((i) => e.availability.get(i))
+            .map((iv) => `[${Cesium.JulianDate.secondsDifference(iv.start, start)} s, ${Cesium.JulianDate.secondsDifference(iv.stop, start)} s]`)
+            .join(", ")
+        : "undefined";
+      panel.log(`${e.name.split(":")[0]}.availability =`, list);
+    }
+  });
