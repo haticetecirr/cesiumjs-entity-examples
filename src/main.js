@@ -147,3 +147,19 @@ panel
   .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "billboard"))
   .select("disableDepthTestDistance", DEPTH_TEST_DISTANCE, "Varsayılan (undefined)", panel.setter(g, "disableDepthTestDistance", "billboard"))
   .button("Binanın arkasından bak", () => flyHome(viewer, { range: 900, pitch: -5, heading: 180, duration: 1 }));
+
+viewer.scene.splitPosition = 0.5;
+const splitBar = document.createElement("div");
+splitBar.style.cssText =
+  "position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fdd663;pointer-events:none;display:none;z-index:5";
+document.body.appendChild(splitBar);
+
+panel
+  .section("Ekran bölme", "scene.splitPosition = 0.5 (sarı çizgi).")
+  .select("splitDirection", SPLIT_DIRECTION, "NONE", (v, k) => {
+    g.splitDirection = v;
+    splitBar.style.display = v === Cesium.SplitDirection.NONE ? "none" : "block";
+    panel.log("billboard.splitDirection =", k);
+  });
+
+panel.log("Billboard oluşturuldu. image =", g.image.getValue());
