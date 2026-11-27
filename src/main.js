@@ -71,3 +71,33 @@ panel
   .section("Kapaklar", "Yalnızca extrudedHeight verilmişken anlamlıdır: kapatılırsa hacmin üst/alt yüzü çizilmez.")
   .checkbox("closeTop", true, panel.setter(g, "closeTop", "polygon"))
   .checkbox("closeBottom", true, panel.setter(g, "closeBottom", "polygon"));
+
+// Her dış köşeye bir doku koordinatı (s, t ∈ [0, 1]) atanır.
+const TEXTURE_COORDS = {
+  "undefined (otomatik)": undefined,
+  "Özel doku koordinatları": new Cesium.PolygonHierarchy([
+    new Cesium.Cartesian2(0, 0),
+    new Cesium.Cartesian2(1, 0),
+    new Cesium.Cartesian2(1, 0.6),
+    new Cesium.Cartesian2(0.5, 1),
+    new Cesium.Cartesian2(0, 0.6),
+  ]),
+};
+
+panel
+  .section(
+    "Doku ve çizgi",
+    "stRotation ve textureCoordinates etkisini görmek için Image/Stripe materyali seçin. " +
+      "textureCoordinates köşe sayısı hierarchy ile aynı olmalıdır (beşgen).",
+  )
+  .slider("stRotation", { min: 0, max: 180, step: 5, value: 0, hint: "derece" }, (d) => {
+    g.stRotation = Cesium.Math.toRadians(d);
+    panel.log("polygon.stRotation =", `${d}°`);
+  })
+  .slider("granularity", { min: 0.001, max: 0.1, step: 0.001, value: 0.017, hint: "radyan" }, panel.setter(g, "granularity", "polygon"))
+  .select("arcType", { GEODESIC: Cesium.ArcType.GEODESIC, RHUMB: Cesium.ArcType.RHUMB }, "GEODESIC", panel.setter(g, "arcType", "polygon"), "NONE yalnızca perPositionHeight ile")
+  .select("textureCoordinates", TEXTURE_COORDS, "undefined (otomatik)", (v, k) => {
+    g.hierarchy = HIERARCHIES["Beşgen"];
+    g.textureCoordinates = v;
+    panel.log("polygon.textureCoordinates =", k, "(hierarchy = Beşgen)");
+  });
