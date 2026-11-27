@@ -1,39 +1,78 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, createFlight, offset } from "./common/index.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.viewFrom
+// https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions
 
-const viewer = createViewer();
+const viewer = createViewer({ timeline: true });
+const flight = createFlight(viewer, { duration: 120, multiplier: 3 });
+viewer.clock.shouldAnimate = false;
 
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.viewFrom",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
+    "<code>viewFrom</code> (Property | Cartesian3): entity takip edilmeye başlandığında (<code>viewer.trackedEntity</code>) " +
+    "kameranın entity'ye göre önerilen başlangıç konumu. Metre cinsinden (doğu, kuzey, yukarı) ofset.",
   docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-  },
+const position = offset(0, 0, 100);
+const uav = viewer.entities.add({
+  name: "İHA-1",
+  position,
+  orientation: Cesium.Transforms.headingPitchRollQuaternion(position, new Cesium.HeadingPitchRoll(0, 0, 0)),
+  model: { uri: "models/CesiumDrone.glb", minimumPixelSize: 64 },
+  viewFrom: new Cesium.Cartesian3(-60, -60, 40),
+  trackingReferenceFrame: Cesium.TrackingReferenceFrame.ENU,
 });
 
-panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+// Yön işaretleri: kameranın hangi taraftan baktığını görmek için.
+for (const [text, e, n] of [["KUZEY", 0, 250], ["GÜNEY", 0, -250], ["DOĞU", 250, 0], ["BATI", -250, 0]]) {
+  viewer.entities.add({
+    position: offset(e, n, 0),
+    label: { text, font: "bold 22px sans-serif", fillColor: Cesium.Color.WHITE, outlineWidth: 4, style: Cesium.LabelStyle.FILL_AND_OUTLINE },
+  });
+}
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+function logCamera() {
+  const p = uav.position.getValue(viewer.clock.currentTime);
+  const enu = Cesium.Transforms.eastNorthUpToFixedFrame(p);
+  const inv = Cesium.Matrix4.inverse(enu, new Cesium.Matrix4());
+  const local = Cesium.Matrix4.multiplyByPoint(inv, viewer.camera.positionWC, new Cesium.Cartesian3());
+  panel.log(
+    "Kamera İHA'ya göre (doğu, kuzey, yukarı):",
+    `(${local.x.toFixed(0)}, ${local.y.toFixed(0)}, ${local.z.toFixed(0)}) m`,
+    `| uzaklık ${Cesium.Cartesian3.magnitude(local).toFixed(0)} m`,
+  );
+}
+
+function track() {
+  viewer.trackedEntity = undefined;
+  viewer.trackedEntity = uav;
+  // Kamera takibe yerleştikten sonra konumunu yazdır.
+  setTimeout(logCamera, 1500);
+}
+
+const OFFSETS = {
+  "(-60, -60, 40) güneybatıdan": new Cesium.Cartesian3(-60, -60, 40),
+  "(0, -80, 20) güneyden, alçak": new Cesium.Cartesian3(0, -80, 20),
+  "(120, 0, 30) doğudan": new Cesium.Cartesian3(120, 0, 30),
+  "(0, -1, 300) tepeden": new Cesium.Cartesian3(0, -1, 300),
+  "(-1500, -1500, 1000) çok uzaktan": new Cesium.Cartesian3(-1500, -1500, 1000),
+  "undefined (Cesium varsayılanı)": undefined,
+};
+
+panel
+  .section(
+    "viewFrom değeri",
+    "Seçim yapıldığında takip yeniden başlatılır; kamera bu ofsete yerleşir. Sonra fareyle serbestçe döndürülebilir.",
+  )
+  .select("viewFrom", OFFSETS, "(-60, -60, 40) güneybatıdan", (v, k) => {
+    uav.viewFrom = v;
+    panel.log("viewFrom =", k);
+    track();
+  })
+  .button("Takip et", track)
+  .button("Takibi bırak", () => (viewer.trackedEntity = undefined));
+
+track();
