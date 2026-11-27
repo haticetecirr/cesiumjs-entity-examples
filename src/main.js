@@ -58,3 +58,13 @@ panel
   });
 
 flyHome(viewer, { range: 4000, pitch: -50 });
+
+panel
+  .section("Yükseklik", "extrudedHeight verilirse dikdörtgen bir kutu hacmine dönüşür.")
+  .slider("height", { min: 0, max: 1000, step: 10, value: 0 }, panel.setter(g, "height", "rectangle"))
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "rectangle"))
+  .slider("extrudedHeight", { min: 0, max: 1000, step: 10, value: 0, hint: "0 = undefined" }, (v) => {
+    g.extrudedHeight = v || undefined;
+    panel.log("rectangle.extrudedHeight =", v || "undefined");
+  })
+  .select("extrudedHeightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "extrudedHeightReference", "rectangle"));
