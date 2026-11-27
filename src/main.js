@@ -69,3 +69,22 @@ panel
   .button("Tüm id'leri listele", () => {
     panel.log("Koleksiyondaki id'ler:", viewer.entities.values.map((e) => e.id).join(", "));
   });
+
+panel
+  .section("id salt okunurdur", "Entity oluşturulduktan sonra id değiştirilemez.")
+  .button('custom.id = "yeni-id" dene', () => {
+    try {
+      custom.id = "yeni-id";
+      panel.log("Atama sonrası entity.id =", custom.id, "(değişmedi)");
+    } catch (err) {
+      panel.log("HATA:", err.name, "-", err.message, "| entity.id hâlâ", custom.id);
+    }
+  });
+
+panel
+  .section("Seçim", "Haritada bir noktaya tıklayın: seçilen entity'nin id'si yazdırılır.")
+  .note("Örnek kullanım: bir İHA listesinde tıklanan satırın id'si ile <code>getById</code> çağrılıp kamera o İHA'ya yöneltilebilir.");
+
+viewer.selectedEntityChanged.addEventListener((e) => {
+  if (e) panel.log("Seçilen entity → id:", e.id, "| name:", e.name);
+});
