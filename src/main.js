@@ -57,3 +57,8 @@ panel
       "RELATIVE_TO_GROUND 75 m'yi zeminden itibaren ölçer.",
   )
   .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "box"));
+
+panel
+  .section("Dolgu")
+  .checkbox("fill", true, panel.setter(g, "fill", "box"))
+  .select("material", surfaceMaterials(Cesium.Color.DODGERBLUE), "Color (düz renk)", panel.setter(g, "material", "box"));
