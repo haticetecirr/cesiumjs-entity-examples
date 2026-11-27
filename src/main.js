@@ -74,3 +74,21 @@ panel
   .select("translucencyByDistance", NEAR_FAR, "Kapalı (undefined)", panel.setter(g, "translucencyByDistance", "point"))
   .button("Yakına git (500 m)", () => flyHome(viewer, { range: 500, pitch: -30, duration: 1 }))
   .button("Uzağa git (12 km)", () => flyHome(viewer, { range: 12000, pitch: -30, duration: 1 }));
+
+// Noktanın önünde duran bir duvar: disableDepthTestDistance etkisini görmek için.
+viewer.entities.add({
+  name: "Bina",
+  position: offset(0, -150, 150),
+  box: { dimensions: new Cesium.Cartesian3(300, 40, 300), material: Cesium.Color.SLATEGRAY },
+});
+
+panel
+  .section(
+    "Görünürlük",
+    "Gri bina noktanın önünde duruyor. disableDepthTestDistance büyükse nokta binanın arkasında kalsa bile çizilir.",
+  )
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "point"))
+  .select("disableDepthTestDistance", DEPTH_TEST_DISTANCE, "Varsayılan (undefined)", panel.setter(g, "disableDepthTestDistance", "point"))
+  .button("Binanın arkasından bak", () =>
+    flyHome(viewer, { range: 900, pitch: -5, heading: 180, duration: 1 }),
+  );
