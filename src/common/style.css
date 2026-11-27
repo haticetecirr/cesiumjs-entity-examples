@@ -82,7 +82,9 @@ body,
 .demo-row__label {
   display: flex;
   flex-direction: column;
+  flex: 0 1 auto;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .demo-row__label code {
   font-size: 12px;
@@ -96,7 +98,8 @@ body,
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 .demo-row__control input[type="range"] {
   width: 120px;
@@ -110,6 +113,7 @@ body,
 .demo-row__control select,
 .demo-row__control input[type="text"] {
   max-width: 170px;
+  min-width: 0;
   background: #2d323c;
   color: inherit;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -163,6 +167,7 @@ body,
   max-height: 180px;
   overflow: auto;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
 .demo-output pre:empty::before {
