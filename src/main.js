@@ -56,3 +56,11 @@ panel
   .section("Kenar çizgisi")
   .color("outlineColor", "#ffffff", panel.setter(g, "outlineColor", "point"))
   .slider("outlineWidth", { min: 0, max: 15, value: 0, hint: "piksel" }, panel.setter(g, "outlineWidth", "point"));
+
+panel
+  .section(
+    "Yükseklik referansı",
+    "NONE: 200 m mutlak yükseklik. CLAMP_TO_*: yere yapışır. RELATIVE_TO_*: yüksekliği zeminden itibaren ölçer. " +
+      "Bu örnekte arazi düz olduğu için RELATIVE ile NONE aynı görünür.",
+  )
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "point"));
