@@ -72,3 +72,14 @@ for (const key of ["point", "label", "ellipse", "polyline"]) {
     logState();
   });
 }
+
+panel
+  .section("Koleksiyon seviyesi", "viewer.entities.show false olursa koleksiyondaki tüm entity'ler gizlenir.")
+  .checkbox("viewer.entities.show", true, (v) => {
+    viewer.entities.show = v;
+    panel.log("viewer.entities.show =", v, "| İHA isShowing =", uav.isShowing);
+  })
+  .button("Görünen entity'leri say", () => {
+    const visible = viewer.entities.values.filter((e) => e.isShowing);
+    panel.log(`isShowing === true olan ${visible.length}/${viewer.entities.values.length} entity:`, visible.map((e) => e.name).join(", "));
+  });
