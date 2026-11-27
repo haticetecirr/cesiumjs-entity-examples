@@ -123,3 +123,7 @@ panel
     g.eyeOffset = new Cesium.Cartesian3(0, 0, z);
     panel.log("billboard.eyeOffset =", `(0, 0, ${z})`);
   });
+
+panel
+  .section("Yükseklik referansı")
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "billboard"));
