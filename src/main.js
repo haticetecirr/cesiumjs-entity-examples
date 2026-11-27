@@ -54,3 +54,10 @@ panel
   .section("Dolgu")
   .checkbox("fill", true, panel.setter(g, "fill", "cylinder"))
   .select("material", surfaceMaterials(Cesium.Color.ORANGE), "Color (yarı saydam)", panel.setter(g, "material", "cylinder"));
+
+panel
+  .section("Kenar çizgisi", "numberOfVerticalLines yalnızca outline açıkken görünür.")
+  .checkbox("outline", false, panel.setter(g, "outline", "cylinder"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "cylinder"))
+  .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1'den büyüğü çizilmez" }, panel.setter(g, "outlineWidth", "cylinder"))
+  .slider("numberOfVerticalLines", { min: 0, max: 64, value: 16 }, panel.setter(g, "numberOfVerticalLines", "cylinder"));
