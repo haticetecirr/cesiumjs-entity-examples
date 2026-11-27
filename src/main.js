@@ -1,39 +1,55 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import { DISTANCE_DISPLAY, SHADOW_MODE } from "./common/options.js";
+import { surfaceMaterials } from "./common/materials.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.plane → PlaneGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/PlaneGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.plane",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>PlaneGraphics</code>: entity'nin <code>position</code> noktasında, yerel doğu-kuzey-yukarı eksenlerine göre " +
+    "tanımlanan sonlu bir düzlem (dikdörtgen levha) çizer. Örnek: bir pano veya kesit düzlemi.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/PlaneGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+// Plane(normal, distance): normal düzlemin baktığı yön, distance orijinden (position) kayma (metre).
+const PLANES = {
+  "Dikey, doğuya bakan (UNIT_X, 0)": new Cesium.Plane(Cesium.Cartesian3.UNIT_X, 0),
+  "Dikey, kuzeye bakan (UNIT_Y, 0)": new Cesium.Plane(Cesium.Cartesian3.UNIT_Y, 0),
+  "Yatay, yukarı bakan (UNIT_Z, 0)": new Cesium.Plane(Cesium.Cartesian3.UNIT_Z, 0),
+  "Dikey, 200 m kaydırılmış (UNIT_X, -200)": new Cesium.Plane(Cesium.Cartesian3.UNIT_X, -200),
+  "Eğik (1, 0, 1)": new Cesium.Plane(Cesium.Cartesian3.normalize(new Cesium.Cartesian3(1, 0, 1), new Cesium.Cartesian3()), 0),
+};
+
+const dims = { x: 600, y: 400 };
+const board = viewer.entities.add({
+  name: "Düzlem",
+  position: offset(0, 0, 250),
+  plane: {
+    show: true,
+    plane: PLANES["Dikey, kuzeye bakan (UNIT_Y, 0)"],
+    dimensions: new Cesium.Cartesian2(dims.x, dims.y),
+    material: Cesium.Color.LIGHTSKYBLUE.withAlpha(0.8),
   },
 });
+const g = board.plane;
+
+// position'ı gösteren işaret.
+viewer.entities.add({ position: offset(0, 0, 250), point: { pixelSize: 10, color: Cesium.Color.RED } });
+
+const setDims = () => {
+  g.dimensions = new Cesium.Cartesian2(dims.x, dims.y);
+  panel.log("plane.dimensions =", `Cartesian2(${dims.x}, ${dims.y})`);
+};
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel", "Kırmızı nokta entity'nin position değeridir.")
+  .checkbox("show", true, panel.setter(g, "show", "plane"))
+  .select("plane", PLANES, "Dikey, kuzeye bakan (UNIT_Y, 0)", panel.setter(g, "plane", "plane"), "Plane(normal, distance)")
+  .slider("dimensions.x", { min: 50, max: 1500, step: 10, value: dims.x, hint: "metre" }, (v) => { dims.x = v; setDims(); })
+  .slider("dimensions.y", { min: 50, max: 1500, step: 10, value: dims.y, hint: "metre" }, (v) => { dims.y = v; setDims(); });
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 2500, pitch: -25, heading: 20 });
