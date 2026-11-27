@@ -1,39 +1,54 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import {
+  DEPTH_TEST_DISTANCE,
+  DISTANCE_DISPLAY,
+  HEIGHT_REFERENCE,
+  HORIZONTAL_ORIGIN,
+  NEAR_FAR,
+  VERTICAL_ORIGIN,
+} from "./common/options.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.label → LabelGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/LabelGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.label",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>LabelGraphics</code>: entity'nin <code>position</code> değerinde ekrana dönük bir metin çizer. " +
+    "Kırmızı nokta etiketin bağlı olduğu konumu gösterir.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/LabelGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
+const uav = viewer.entities.add({
+  name: "İHA-1",
+  position: offset(0, 0, 200),
+  point: { pixelSize: 8, color: Cesium.Color.RED },
   label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+    show: true,
+    text: "İHA-1\nİrtifa: 200 m",
+    font: "24px sans-serif",
+    scale: 1.0,
   },
 });
+const g = uav.label;
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel")
+  .checkbox("show", true, panel.setter(g, "show", "label"))
+  .text("text", "İHA-1 | İrtifa: 200 m", (v) => {
+    // Metindeki "|" karakteri satır sonuna çevrilir: çok satırlı etiket örneği.
+    g.text = v.replaceAll("|", "\n");
+    panel.log("label.text =", JSON.stringify(g.text.getValue()));
+  }, "| = yeni satır")
+  .select(
+    "font",
+    ["24px sans-serif", "bold 32px serif", "italic 20px monospace", "16px Arial", "48px Impact"],
+    "24px sans-serif",
+    panel.setter(g, "font", "label"),
+    "CSS font sözdizimi",
+  )
+  .slider("scale", { min: 0.2, max: 3, step: 0.1, value: 1 }, panel.setter(g, "scale", "label"));
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 1500, pitch: -30 });
