@@ -102,7 +102,7 @@ body,
   min-width: 0;
 }
 .demo-row__control input[type="range"] {
-  width: 120px;
+  width: 100px;
 }
 .demo-row__control output {
   min-width: 36px;
