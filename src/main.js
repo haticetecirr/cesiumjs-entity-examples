@@ -46,3 +46,21 @@ const logState = () =>
 
 panel.log("iha-a1.parent =", a1.parent.name, "| iha-x.parent =", loner.parent);
 flyHome(viewer, { range: 3000, pitch: -60 });
+
+panel
+  .section("Görünürlük kalıtımı", "Ebeveyn gizlenince çocuklarının show değeri true kalsa bile isShowing false olur.")
+  .checkbox("Filo A.show", true, (v) => {
+    fleetA.show = v;
+    panel.log("filo-a.show =", v);
+    logState();
+  })
+  .checkbox("Filo B.show", true, (v) => {
+    fleetB.show = v;
+    panel.log("filo-b.show =", v);
+    logState();
+  })
+  .checkbox("iha-a1.show", true, (v) => {
+    a1.show = v;
+    panel.log("iha-a1.show =", v, "(yalnızca kendisi)");
+    logState();
+  });
