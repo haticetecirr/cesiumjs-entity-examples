@@ -96,3 +96,28 @@ panel
     "undefined (arkada kalan kısım gizlenir)",
     panel.setter(g, "depthFailMaterial", "polyline"),
   );
+
+panel
+  .section(
+    "Eğri ve çözünürlük",
+    "Fark uzun mesafede görünür. Aşağıdaki düğme ile İstanbul → New York çizgisine bakın.",
+  )
+  .select("arcType", ARC_TYPE, "GEODESIC", (v, k) => {
+    longLine.polyline.arcType = v;
+    g.arcType = v;
+    panel.log("polyline.arcType =", k);
+  })
+  .slider(
+    "granularity",
+    { min: 0.001, max: 0.5, step: 0.001, value: Cesium.Math.RADIANS_PER_DEGREE.toFixed(3), hint: "radyan" },
+    (v) => {
+      longLine.polyline.granularity = v;
+      g.granularity = v;
+      panel.log("polyline.granularity =", v);
+    },
+  )
+  .button("Uzun çizgiyi göster", () => {
+    longLine.show = true;
+    viewer.flyTo(longLine, { duration: 1.5 });
+  })
+  .button("Rotaya dön", () => flyHome(viewer, { range: 6000, pitch: -40, duration: 1.5 }));
