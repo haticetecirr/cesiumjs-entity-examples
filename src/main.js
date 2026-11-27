@@ -1,39 +1,37 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, createFlight, offset, flyHome } from "./common/index.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.availability
+// https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions
 
-const viewer = createViewer();
+const viewer = createViewer({ timeline: true });
+// 120 saniyelik ortak saat aralığı (09:00:00 – 09:02:00).
+const { start } = createFlight(viewer, { duration: 120, multiplier: 5 });
+const at = (s) => Cesium.JulianDate.addSeconds(start, s, new Cesium.JulianDate());
+const interval = (a, b) => new Cesium.TimeInterval({ start: at(a), stop: at(b) });
 
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.availability",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
+    "<code>availability</code> (TimeIntervalCollection): entity'nin hangi zaman aralıklarında var olduğu. " +
+    "Aralık dışındayken entity hiç çizilmez. Zaman çizelgesini oynatın veya sürükleyin.",
   docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-  },
-});
+function addUav(name, east, color, availability) {
+  return viewer.entities.add({
+    name,
+    availability,
+    position: offset(east, 0, 0),
+    point: { pixelSize: 16, color, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
+    label: { text: name, font: "14px sans-serif", pixelOffset: new Cesium.Cartesian2(0, -24), showBackground: true },
+  });
+}
 
-panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+const uavs = [
+  addUav("A: undefined (her zaman)", -700, Cesium.Color.LIME, undefined),
+  addUav("B: 20 s – 60 s", 0, Cesium.Color.ORANGE, new Cesium.TimeIntervalCollection([interval(20, 60)])),
+  addUav("C: 0–30 s ve 60–90 s", 700, Cesium.Color.RED, new Cesium.TimeIntervalCollection([interval(0, 30), interval(60, 90)])),
+];
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 2500, pitch: -50 });
