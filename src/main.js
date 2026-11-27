@@ -59,3 +59,27 @@ panel
     e.name = undefined;
     panel.log("entity.name = undefined → InfoBox başlığında id gösterilir:", e.id);
   });
+
+let query = "Keşif";
+panel
+  .section("Ada göre arama", "name benzersiz olmadığı için aynı adı taşıyan birden çok entity bulunabilir.")
+  .text("aranan", query, (v) => (query = v))
+  .button("İçerenleri bul", () => {
+    const found = viewer.entities.values.filter((e) => e.name?.includes(query));
+    panel.log(`name içinde "${query}" geçen ${found.length} entity:`, found.map((e) => e.name).join(", "));
+  })
+  .button('Tam eşleşme: "Keşif İHA-1"', () => {
+    const found = viewer.entities.values.filter((e) => e.name === "Keşif İHA-1");
+    panel.log('name === "Keşif İHA-1" →', found.length, "entity (id'leri farklı):", found.map((e) => e.id.slice(0, 8)).join(", "));
+  });
+
+// name değiştiğinde Entity.definitionChanged olayı tetiklenir.
+viewer.entities.values.forEach((e) =>
+  e.definitionChanged.addEventListener((ent, prop, value, old) => {
+    if (prop === "name") panel.log(`definitionChanged → "${prop}": "${old}" → "${value}"`);
+  }),
+);
+
+viewer.selectedEntityChanged.addEventListener((e) => {
+  if (e) panel.log("Seçildi → name:", e.name, "| InfoBox başlığı:", e.name ?? e.id);
+});
