@@ -67,3 +67,7 @@ panel
     panel.log("corridor.extrudedHeight =", v || "undefined");
   })
   .select("extrudedHeightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "extrudedHeightReference", "corridor"));
+
+panel
+  .section("Çözünürlük", "ROUNDED köşelerde yay üzerindeki nokta aralığı (radyan). Büyük değerler köşeli yay üretir.")
+  .slider("granularity", { min: 0.001, max: 0.5, step: 0.001, value: 0.017 }, panel.setter(g, "granularity", "corridor"));
