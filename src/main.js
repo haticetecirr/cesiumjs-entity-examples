@@ -104,3 +104,16 @@ panel
     viewer.clock.shouldAnimate = false;
     lookAt();
   });
+
+panel
+  .section("Hesaplanan yönelim", "CallbackProperty ile her karede yeni bir Quaternion üretilir (yerinde dönen İHA).")
+  .button("Yerinde dön (CallbackProperty)", () => {
+    viewer.trackedEntity = undefined;
+    uav.position = position;
+    uav.orientation = new Cesium.CallbackProperty(() => {
+      const heading = (Date.now() / 1000) % Cesium.Math.TWO_PI;
+      return Cesium.Transforms.headingPitchRollQuaternion(position, new Cesium.HeadingPitchRoll(heading, 0, 0));
+    }, false);
+    lookAt();
+    panel.log("orientation = CallbackProperty (heading saniyede 1 radyan artıyor)");
+  });
