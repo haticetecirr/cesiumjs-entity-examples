@@ -46,3 +46,30 @@ function dump(entity) {
 fleet.forEach(dump);
 panel.log("iha-1.properties türü:", fleet[0].properties.constructor.name, "| propertyNames:", fleet[0].properties.propertyNames.join(", "));
 flyHome(viewer, { range: 2500, pitch: -55 });
+
+// Nokta rengi ve etiket, properties.batarya değerinden her karede hesaplanır.
+for (const e of fleet) {
+  e.point.color = new Cesium.CallbackProperty((time) => {
+    const b = e.properties.batarya.getValue(time);
+    return b < 25 ? Cesium.Color.RED : b < 50 ? Cesium.Color.ORANGE : Cesium.Color.LIME;
+  }, false);
+  e.label.text = new Cesium.CallbackProperty(
+    (time) => `${e.id} | ${e.properties.gorev.getValue(time)} | %${Math.round(e.properties.batarya.getValue(time))}`,
+    false,
+  );
+}
+
+panel
+  .section("Veriye göre stil ve sorgu", "Nokta rengi properties.batarya değerinden hesaplanır: <25 kırmızı, <50 turuncu, diğerleri yeşil.")
+  .button("batarya < 50 olanları bul", () => {
+    const low = fleet.filter((e) => e.properties.batarya.getValue(now()) < 50);
+    panel.log("batarya < 50:", low.map((e) => `${e.id} (%${Math.round(e.properties.batarya.getValue(now()))})`).join(", "));
+  })
+  .button('gorev === "Keşif" olanları bul', () => {
+    const found = fleet.filter((e) => e.properties.gorev.getValue(now()) === "Keşif");
+    panel.log('gorev === "Keşif":', found.map((e) => e.id).join(", "));
+  })
+  .slider("iha-2 batarya", { min: 0, max: 100, value: 45, hint: "properties.batarya" }, (v) => {
+    fleet[1].properties.batarya = v;
+    panel.log("iha-2.properties.batarya =", v);
+  });
