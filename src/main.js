@@ -96,3 +96,14 @@ panel
   .slider("stackPartitions", { min: 2, max: 64, value: 64, hint: "enlem dilimleri" }, panel.setter(g, "stackPartitions", "ellipsoid"))
   .slider("slicePartitions", { min: 3, max: 64, value: 64, hint: "boylam dilimleri" }, panel.setter(g, "slicePartitions", "ellipsoid"))
   .slider("subdivisions", { min: 1, max: 128, value: 128, hint: "outline çizgi noktaları" }, panel.setter(g, "subdivisions", "ellipsoid"));
+
+panel
+  .section("Gölge ve görünürlük")
+  .select("shadows", SHADOW_MODE, "DISABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("ellipsoid.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "ellipsoid"));
+
+panel.log("Ellipsoid oluşturuldu. radii =", g.radii.getValue());
