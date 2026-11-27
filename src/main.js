@@ -1,39 +1,71 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, createFlight, offset } from "./common/index.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.orientation
+// https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions
 
-const viewer = createViewer();
+const viewer = createViewer({ timeline: true });
+const flight = createFlight(viewer, { duration: 120, multiplier: 5 });
+viewer.clock.shouldAnimate = false;
 
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.orientation",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
+    "<code>orientation</code> (Property | Quaternion): entity'nin yerel doğu-kuzey-yukarı eksenlerine göre dönüşü. " +
+    "model, box, cylinder, ellipsoid ve plane graphics'lerini etkiler; point/label/billboard ekrana dönük olduğu için etkilenmez.",
   docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-  },
+const position = offset(0, 0, 40);
+const hpr = { heading: 0, pitch: 0, roll: 0 };
+const quaternionFromHpr = () =>
+  Cesium.Transforms.headingPitchRollQuaternion(
+    position,
+    new Cesium.HeadingPitchRoll(
+      Cesium.Math.toRadians(hpr.heading),
+      Cesium.Math.toRadians(hpr.pitch),
+      Cesium.Math.toRadians(hpr.roll),
+    ),
+  );
+
+const uav = viewer.entities.add({
+  name: "İHA-1",
+  position,
+  orientation: quaternionFromHpr(),
+  model: { uri: "models/CesiumDrone.glb", minimumPixelSize: 64 },
 });
 
-panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+// Aynı yönelimi paylaşan bir kutu: orientation'ın model dışındaki etkisini göstermek için.
+const boxPosition = offset(12, 0, 40);
+viewer.entities.add({
+  name: "Kutu",
+  position: boxPosition,
+  orientation: new Cesium.CallbackProperty(() => uav.orientation?.getValue(viewer.clock.currentTime), false),
+  box: { dimensions: new Cesium.Cartesian3(6, 3, 1), material: Cesium.Color.ORANGE.withAlpha(0.8), outline: true },
+});
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+function lookAt(range = 30) {
+  viewer.camera.lookAt(offset(6, 0, 40), new Cesium.HeadingPitchRange(Cesium.Math.toRadians(30), Cesium.Math.toRadians(-20), range));
+  viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+}
+lookAt();
+
+function applyHpr() {
+  uav.position = position;
+  uav.orientation = quaternionFromHpr();
+  const q = uav.orientation.getValue(viewer.clock.currentTime);
+  panel.log(
+    `HPR(${hpr.heading}°, ${hpr.pitch}°, ${hpr.roll}°) → Quaternion(`,
+    [q.x, q.y, q.z, q.w].map((v) => v.toFixed(3)).join(", "),
+    ")",
+  );
+}
+
+panel
+  .section(
+    "Heading / Pitch / Roll",
+    "Transforms.headingPitchRollQuaternion(konum, HeadingPitchRoll) ile Quaternion üretilir. Turuncu kutu aynı yönelimi kullanır.",
+  )
+  .slider("heading", { min: 0, max: 360, step: 5, value: 0, hint: "derece (yatay dönüş)" }, (v) => { hpr.heading = v; applyHpr(); })
+  .slider("pitch", { min: -90, max: 90, step: 5, value: 0, hint: "derece (burun yukarı/aşağı)" }, (v) => { hpr.pitch = v; applyHpr(); })
+  .slider("roll", { min: -90, max: 90, step: 5, value: 0, hint: "derece (yatış)" }, (v) => { hpr.roll = v; applyHpr(); });
