@@ -1,39 +1,63 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.show
+// https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.show",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
+    "<code>show</code> (boolean, varsayılan true): entity'nin ve içindeki <b>tüm</b> graphics'lerin görünürlüğü. " +
+    "Her graphics'in kendi <code>show</code> değeri de vardır; bir graphics yalnızca ikisi de true iken görünür.",
   docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-  },
+// Tek entity içinde dört graphics: nokta, etiket, menzil elipsi ve yere inen çizgi.
+const uav = viewer.entities.add({
+  name: "İHA-1",
+  show: true,
+  position: offset(0, 0, 300),
+  point: { pixelSize: 16, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
+  label: { text: "İHA-1", font: "16px sans-serif", pixelOffset: new Cesium.Cartesian2(0, -24), showBackground: true },
+  ellipse: { semiMajorAxis: 600, semiMinorAxis: 600, material: Cesium.Color.RED.withAlpha(0.25), height: 0 },
+  polyline: { positions: [offset(0, 0, 0), offset(0, 0, 300)], width: 2, material: Cesium.Color.WHITE },
 });
 
-panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+// Karşılaştırma için her zaman görünen ikinci bir entity.
+viewer.entities.add({
+  name: "Yer istasyonu",
+  position: offset(-900, -400, 0),
+  point: { pixelSize: 12, color: Cesium.Color.LIME },
+  label: { text: "Yer istasyonu", font: "14px sans-serif", pixelOffset: new Cesium.Cartesian2(0, -20) },
+});
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+const logState = () =>
+  panel.log(
+    "entity.show =",
+    uav.show,
+    "| isShowing =",
+    uav.isShowing,
+    "| point/label/ellipse/polyline.show =",
+    ["point", "label", "ellipse", "polyline"]
+      .map((k) => Cesium.Property.getValueOrDefault(uav[k].show, viewer.clock.currentTime, true))
+      .join("/"),
+  );
+
+panel
+  .section("Entity seviyesi")
+  .checkbox("show", true, (v) => {
+    uav.show = v;
+    logState();
+  })
+  .button("Yanıp sönme (5 kez)", () => {
+    let n = 0;
+    const timer = setInterval(() => {
+      uav.show = !uav.show;
+      if (++n === 10) clearInterval(timer);
+    }, 300);
+    panel.log("entity.show 300 ms aralıkla değiştiriliyor (uyarı/alarm efekti).");
+  });
+
+flyHome(viewer, { range: 3000, pitch: -40 });
+logState();
