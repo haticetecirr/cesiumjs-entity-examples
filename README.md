@@ -28,8 +28,8 @@ viewer.entities.removeById("iha-001"); // → true
 | Özel id | `"iha-001"` | `entity.id === "iha-001"`. |
 | `getById` | var olan / olmayan id | Entity veya `undefined` döner. Bulunan entity seçilir. |
 | `removeById` | var olan / olmayan id | `true` / `false` döner. |
-| Aynı id ile ikinci ekleme | `"iha-001"` | `RuntimeError: An entity with id iha-001 already exists in this collection.` |
-| Sonradan değiştirme | `entity.id = "yeni-id"` | id salt okunurdur; atama hata verir veya etkisiz kalır, id değişmez. |
+| Aynı id ile ikinci ekleme | `"iha-001"` | `DeveloperError: An entity with id iha-001 already exists in this collection.` |
+| Sonradan değiştirme | `entity.id = "yeni-id"` | `TypeError: Cannot set property id of #<Entity> which has only a getter`; id değişmez. |
 | Haritada tıklama | – | `selectedEntityChanged` ile seçilen entity'nin id'si yazdırılır. |
 
 ## Çalıştırma
@@ -58,6 +58,6 @@ değiştirin; her değişiklik sağ alttaki **Çıktı** kutusuna ve tarayıcı 
 *Ekran görüntüsü: otomatik GUID ve `iha-001` ile oluşturulan entity'ler; `getById`, aynı id ile tekrar ekleme denemesi ve id listesi Çıktı kutusunda.*
 
 - id verilmezse etiketlerde görülen uzun GUID'ler oluşur; bunlar her çalıştırmada değişir. Kalıcı bir anahtar gerekiyorsa id mutlaka elle verilmelidir.
-- Aynı id ile ikinci bir entity eklemek `RuntimeError` fırlatır; dışarıdan gelen veriler (ör. telemetri) eklenirken önce `getById` ile var olup olmadığı kontrol edilmelidir.
+- Aynı id ile ikinci bir entity eklemek `DeveloperError` fırlatır; dışarıdan gelen veriler (ör. telemetri) eklenirken önce `getById` ile var olup olmadığı kontrol edilmelidir.
 - `removeById` sonrasında aynı id tekrar kullanılabilir.
-- id oluşturulduktan sonra değiştirilemez; farklı bir id gerekiyorsa entity silinip yeniden eklenmelidir.
+- id yalnızca getter'a sahip olduğu için oluşturulduktan sonra değiştirilemez (ES modüllerinde katı mod nedeniyle `TypeError` alınır); farklı bir id gerekiyorsa entity silinip yeniden eklenmelidir.
