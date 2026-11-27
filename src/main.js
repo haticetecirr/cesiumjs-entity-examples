@@ -72,3 +72,29 @@ panel
     clickToMove = v;
     panel.log("Tıklamayla taşıma:", v ? "açık" : "kapalı");
   });
+
+const ALGORITHMS = {
+  "LagrangePolynomialApproximation (derece 3)": [Cesium.LagrangePolynomialApproximation, 3],
+  "LinearApproximation (derece 1)": [Cesium.LinearApproximation, 1],
+  "HermitePolynomialApproximation (derece 2)": [Cesium.HermitePolynomialApproximation, 2],
+};
+
+panel
+  .section(
+    "Zamana bağlı konum",
+    "SampledPositionProperty: belirli zamanlardaki konum örneklerinden ara değerleri enterpole eder. " +
+      "Örnekler 5 saniyede bir alındı; LinearApproximation köşeli, Lagrange yumuşak bir yol verir.",
+  )
+  .button("SampledPositionProperty (uçuş)", () => {
+    uav.position = flight.position;
+    viewer.clock.shouldAnimate = true;
+    panel.log("position = SampledPositionProperty,", flight.position._property._times.length, "örnek");
+  })
+  .select("interpolationAlgorithm", ALGORITHMS, "LagrangePolynomialApproximation (derece 3)", ([alg, degree], k) => {
+    flight.position.setInterpolationOptions({ interpolationAlgorithm: alg, interpolationDegree: degree });
+    uav.position = flight.position;
+    uav.path.trailTime = 120;
+    viewer.clock.shouldAnimate = true;
+    panel.log("setInterpolationOptions →", k);
+  })
+  .button("Şu anki konumu yazdır", () => logPosition(`position.getValue(${Cesium.JulianDate.toIso8601(viewer.clock.currentTime, 0)})`));
