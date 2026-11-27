@@ -1,39 +1,53 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import {
+  DEPTH_TEST_DISTANCE,
+  DISTANCE_DISPLAY,
+  HEIGHT_REFERENCE,
+  NEAR_FAR,
+  SPLIT_DIRECTION,
+} from "./common/options.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.point → PointGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/PointGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.point",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>PointGraphics</code>: entity'nin <code>position</code> değerinde, ekrana dönük, " +
+    "piksel boyutlu bir nokta çizer. Örnekte bir İHA'nın konumu 200 m yükseklikte gösteriliyor.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/PointGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const uav = viewer.entities.add({
+  name: "İHA konumu",
+  position: offset(0, 0, 200),
+  point: {
+    show: true,
+    pixelSize: 16,
+    color: Cesium.Color.RED,
+  },
+});
+const g = uav.point;
+
+// Konumu göstermek için yerden İHA'ya inen yardımcı çizgi.
+viewer.entities.add({
+  polyline: {
+    positions: [offset(0, 0, 0), offset(0, 0, 200)],
+    width: 1,
+    material: Cesium.Color.WHITE.withAlpha(0.6),
   },
 });
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel")
+  .checkbox("show", true, panel.setter(g, "show", "point"))
+  .slider("pixelSize", { min: 1, max: 60, value: 16, hint: "piksel" }, panel.setter(g, "pixelSize", "point"))
+  .color("color", "#ff0000", panel.setter(g, "color", "point"))
+  .slider("color alpha", { min: 0, max: 1, step: 0.05, value: 1, hint: "saydamlık" }, (a) => {
+    g.color = g.color.getValue().withAlpha(a);
+    panel.log("point.color =", g.color.getValue());
+  });
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 1500, pitch: -30 });
