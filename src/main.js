@@ -67,3 +67,8 @@ panel
   .select("positions", routes, "Zikzak rota (300 m)", panel.setter(g, "positions", "polyline"));
 
 flyHome(viewer, { range: 6000, pitch: -40 });
+
+panel
+  .section("Görünüm")
+  .slider("width", { min: 1, max: 30, step: 1, value: 5, hint: "piksel" }, panel.setter(g, "width", "polyline"))
+  .select("material", lineMaterials(Cesium.Color.ORANGE), "Color (düz renk)", panel.setter(g, "material", "polyline"));
