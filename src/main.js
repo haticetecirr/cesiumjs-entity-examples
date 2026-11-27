@@ -64,3 +64,22 @@ panel
     viewer.trackedEntity = undefined;
     panel.log("viewer.trackedEntity = undefined");
   });
+
+let lastLog = 0;
+viewer.scene.postRender.addEventListener(() => {
+  if (!viewer.trackedEntity || performance.now() - lastLog < 2000) return;
+  lastLog = performance.now();
+  const frame = Object.keys(FRAMES).find((k) => FRAMES[k] === uav.trackingReferenceFrame);
+  const t = Cesium.JulianDate.secondsDifference(viewer.clock.currentTime, flight.start).toFixed(0);
+  panel.log(
+    `[${frame}] t=${t}s kamera heading: ${Cesium.Math.toDegrees(viewer.camera.heading).toFixed(0)}°,`,
+    `pitch: ${Cesium.Math.toDegrees(viewer.camera.pitch).toFixed(0)}°`,
+  );
+});
+
+panel
+  .section(
+    "Gözlem",
+    "Çıktı kutusuna her 2 saniyede kameranın heading açısı yazılır. ENU'da sabit kalırken VELOCITY/INERTIAL'da İHA ile birlikte değişir.",
+  )
+  .button("Çıktıyı temizle", () => panel.clearLog());
