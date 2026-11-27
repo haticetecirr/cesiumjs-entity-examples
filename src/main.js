@@ -64,3 +64,13 @@ panel
       "Bu örnekte arazi düz olduğu için RELATIVE ile NONE aynı görünür.",
   )
   .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "point"));
+
+panel
+  .section(
+    "Mesafeye göre ölçek/saydamlık",
+    "NearFarScalar(yakın mesafe, yakın değer, uzak mesafe, uzak değer). Etkiyi görmek için yakınlaşıp uzaklaşın.",
+  )
+  .select("scaleByDistance", NEAR_FAR, "Kapalı (undefined)", panel.setter(g, "scaleByDistance", "point"))
+  .select("translucencyByDistance", NEAR_FAR, "Kapalı (undefined)", panel.setter(g, "translucencyByDistance", "point"))
+  .button("Yakına git (500 m)", () => flyHome(viewer, { range: 500, pitch: -30, duration: 1 }))
+  .button("Uzağa git (12 km)", () => flyHome(viewer, { range: 12000, pitch: -30, duration: 1 }));
