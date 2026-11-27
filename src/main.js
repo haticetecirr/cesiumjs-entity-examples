@@ -109,3 +109,8 @@ panel
     panel.setter(g, "colorBlendMode", "model"),
   )
   .slider("colorBlendAmount", { min: 0, max: 1, step: 0.05, value: 0.5 }, panel.setter(g, "colorBlendAmount", "model"));
+
+panel
+  .section("Siluet", "Modelin çevresine piksel kalınlığında bir dış hat çizer (seçim vurgusu için kullanılır).")
+  .color("silhouetteColor", "#ff0000", panel.setter(g, "silhouetteColor", "model"))
+  .slider("silhouetteSize", { min: 0, max: 10, step: 0.5, value: 0, hint: "piksel" }, panel.setter(g, "silhouetteSize", "model"));
