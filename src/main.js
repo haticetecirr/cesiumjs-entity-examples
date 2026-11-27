@@ -88,3 +88,30 @@ panel
   .checkbox("outline", false, panel.setter(g, "outline", "rectangle"))
   .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "rectangle"))
   .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "rectangle"));
+
+const other = viewer.entities.add({
+  name: "İkinci alan",
+  rectangle: {
+    coordinates: Cesium.Rectangle.fromDegrees(HOME.lon, HOME.lat, HOME.lon + 0.015, HOME.lat + 0.009),
+    material: Cesium.Color.ORANGE,
+    zIndex: 1,
+  },
+});
+
+panel
+  .section("Gölge, görünürlük ve sıralama", "zIndex ve classificationType yalnızca yere çizilen dikdörtgenlerde etkilidir. Turuncunun zIndex'i 1.")
+  .select("shadows", SHADOW_MODE, "DISABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("rectangle.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "rectangle"))
+  .select("classificationType", CLASSIFICATION_TYPE, "BOTH", panel.setter(g, "classificationType", "rectangle"))
+  .slider("zIndex", { min: 0, max: 2, value: 0 }, (v) => {
+    g.height = undefined;
+    g.extrudedHeight = undefined;
+    g.zIndex = v;
+    panel.log("rectangle.zIndex =", v, "| turuncu rectangle.zIndex =", other.rectangle.zIndex.getValue());
+  });
+
+logCoords();
