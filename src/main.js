@@ -121,3 +121,39 @@ panel
     viewer.flyTo(longLine, { duration: 1.5 });
   })
   .button("Rotaya dön", () => flyHome(viewer, { range: 6000, pitch: -40, duration: 1.5 }));
+
+// Yere yapışık iki çizgi: zIndex hangisinin üstte çizileceğini belirler.
+const groundA = viewer.entities.add({
+  name: "Yer çizgisi A",
+  polyline: {
+    positions: [offset(-1200, -1200, 0), offset(1200, 1200, 0)],
+    width: 12,
+    clampToGround: true,
+    material: Cesium.Color.LIME,
+    zIndex: 1,
+  },
+});
+const groundB = viewer.entities.add({
+  name: "Yer çizgisi B",
+  polyline: {
+    positions: [offset(-1200, 1200, 0), offset(1200, -1200, 0)],
+    width: 12,
+    clampToGround: true,
+    material: Cesium.Color.MAGENTA,
+    zIndex: 0,
+  },
+});
+
+panel
+  .section(
+    "Yere yapışma",
+    "clampToGround açıkken çizgi araziye yapışır ve yükseklik değerleri yok sayılır. " +
+      "zIndex ve classificationType yalnızca yere yapışık çizgilerde geçerlidir.",
+  )
+  .checkbox("clampToGround", false, panel.setter(g, "clampToGround", "polyline"))
+  .select("classificationType", CLASSIFICATION_TYPE, "BOTH", panel.setter(g, "classificationType", "polyline"))
+  .slider("zIndex (yeşil çizgi)", { min: 0, max: 2, step: 1, value: 1, hint: "pembe çizginin zIndex'i 1" }, (v) => {
+    groundA.polyline.zIndex = v;
+    groundB.polyline.zIndex = 1;
+    panel.log("yeşil polyline.zIndex =", v, "| pembe polyline.zIndex = 1");
+  });
