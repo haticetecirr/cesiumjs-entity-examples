@@ -57,3 +57,13 @@ flyHome(viewer, { range: 4500, pitch: -50 });
 panel
   .section("Köşeler", "Dönüş noktalarındaki köşe biçimi. Farkı görmek için width'i büyütüp köşeye yakınlaşın.")
   .select("cornerType", CORNER_TYPE, "ROUNDED", panel.setter(g, "cornerType", "corridor"));
+
+panel
+  .section("Yükseklik", "extrudedHeight ile koridor bir hacme (tünel bloğu) dönüşür.")
+  .slider("height", { min: 0, max: 1000, step: 10, value: 0 }, panel.setter(g, "height", "corridor"))
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "corridor"))
+  .slider("extrudedHeight", { min: 0, max: 1000, step: 10, value: 0, hint: "0 = undefined" }, (v) => {
+    g.extrudedHeight = v || undefined;
+    panel.log("corridor.extrudedHeight =", v || "undefined");
+  })
+  .select("extrudedHeightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "extrudedHeightReference", "corridor"));
