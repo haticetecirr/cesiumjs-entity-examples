@@ -79,3 +79,30 @@ panel
     g.backgroundPadding = new Cesium.Cartesian2(p.x, y);
     panel.log("label.backgroundPadding =", g.backgroundPadding.getValue());
   });
+
+const pixelOffset = new Cesium.Cartesian2(0, 0);
+const eyeOffset = new Cesium.Cartesian3(0, 0, 0);
+
+panel
+  .section(
+    "Konumlandırma",
+    "pixelOffset ekran pikseli (y aşağı doğru artar), eyeOffset ise metre cinsinden kameraya göre kaydırmadır. " +
+      "Origin değerleri metnin hangi kenarının noktaya hizalanacağını belirler.",
+  )
+  .slider("pixelOffset x", { min: -150, max: 150, value: 0 }, (x) => {
+    pixelOffset.x = x;
+    g.pixelOffset = Cesium.Cartesian2.clone(pixelOffset);
+    panel.log("label.pixelOffset =", pixelOffset);
+  })
+  .slider("pixelOffset y", { min: -150, max: 150, value: 0 }, (y) => {
+    pixelOffset.y = y;
+    g.pixelOffset = Cesium.Cartesian2.clone(pixelOffset);
+    panel.log("label.pixelOffset =", pixelOffset);
+  })
+  .slider("eyeOffset z", { min: -500, max: 500, step: 10, value: 0, hint: "metre (negatif = kameraya yakın)" }, (z) => {
+    eyeOffset.z = z;
+    g.eyeOffset = Cesium.Cartesian3.clone(eyeOffset);
+    panel.log("label.eyeOffset =", `(0, 0, ${z})`);
+  })
+  .select("horizontalOrigin", HORIZONTAL_ORIGIN, "CENTER", panel.setter(g, "horizontalOrigin", "label"))
+  .select("verticalOrigin", VERTICAL_ORIGIN, "CENTER", panel.setter(g, "verticalOrigin", "label"));
