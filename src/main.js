@@ -81,3 +81,14 @@ panel
   .checkbox("outline", false, panel.setter(g, "outline", "polylineVolume"))
   .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "polylineVolume"))
   .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "polylineVolume"));
+
+panel
+  .section("Gölge ve görünürlük")
+  .select("shadows", SHADOW_MODE, "DISABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("polylineVolume.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "polylineVolume"));
+
+panel.log("PolylineVolume oluşturuldu. Kesit köşe sayısı:", g.shape.getValue().length);
