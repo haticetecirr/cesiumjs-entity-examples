@@ -52,3 +52,17 @@ panel
   .select("hierarchy", HIERARCHIES, "Beşgen", panel.setter(g, "hierarchy", "polygon"));
 
 flyHome(viewer, { range: 4500, pitch: -40 });
+
+panel
+  .section(
+    "Yükseklik",
+    "perPositionHeight açıkken her köşe kendi yüksekliğini (100–500 m) kullanır ve height yok sayılır.",
+  )
+  .slider("height", { min: 0, max: 1000, step: 10, value: 0 }, panel.setter(g, "height", "polygon"))
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "polygon"))
+  .slider("extrudedHeight", { min: 0, max: 1000, step: 10, value: 0, hint: "0 = undefined" }, (v) => {
+    g.extrudedHeight = v || undefined;
+    panel.log("polygon.extrudedHeight =", v || "undefined");
+  })
+  .select("extrudedHeightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "extrudedHeightReference", "polygon"))
+  .checkbox("perPositionHeight", false, panel.setter(g, "perPositionHeight", "polygon"));
