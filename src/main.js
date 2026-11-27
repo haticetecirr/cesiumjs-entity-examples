@@ -72,3 +72,27 @@ panel
   .section("Görünüm")
   .slider("width", { min: 1, max: 30, step: 1, value: 5, hint: "piksel" }, panel.setter(g, "width", "polyline"))
   .select("material", lineMaterials(Cesium.Color.ORANGE), "Color (düz renk)", panel.setter(g, "material", "polyline"));
+
+// Çizginin bir kısmını kapatan bir kutu: depthFailMaterial, çizginin başka bir
+// nesnenin ARKASINDA kalan kısmının nasıl çizileceğini belirler.
+viewer.entities.add({
+  name: "Engel kutusu",
+  position: offset(0, 0, 300),
+  box: {
+    dimensions: new Cesium.Cartesian3(600, 2000, 800),
+    material: Cesium.Color.GRAY,
+  },
+});
+
+panel
+  .section("Derinlik", "Gri kutunun arkasında kalan çizgi parçasının görünümü:")
+  .select(
+    "depthFailMaterial",
+    {
+      "undefined (arkada kalan kısım gizlenir)": undefined,
+      "Kırmızı renk": Cesium.Color.RED,
+      "Kesikli sarı": () => new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.YELLOW }),
+    },
+    "undefined (arkada kalan kısım gizlenir)",
+    panel.setter(g, "depthFailMaterial", "polyline"),
+  );
