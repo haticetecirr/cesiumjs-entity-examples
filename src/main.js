@@ -1,39 +1,42 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import { DISTANCE_DISPLAY, HEIGHT_REFERENCE, SHADOW_MODE } from "./common/options.js";
+import { surfaceMaterials } from "./common/materials.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.ellipsoid → EllipsoidGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/EllipsoidGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.ellipsoid",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>EllipsoidGraphics</code>: <code>position</code> merkezli elipsoit/küre çizer. " +
+    "Kesme açıları (clock/cone) ile kubbe, dilim veya radar kapsama alanı gibi şekiller elde edilir.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/EllipsoidGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const radii = { x: 300, y: 300, z: 300 };
+const e = viewer.entities.add({
+  name: "Radar kapsama alanı",
+  position: offset(0, 0, 0),
+  ellipsoid: {
+    show: true,
+    radii: new Cesium.Cartesian3(radii.x, radii.y, radii.z),
+    material: Cesium.Color.CYAN.withAlpha(0.5),
   },
 });
+const g = e.ellipsoid;
+
+const setRadii = () => {
+  g.radii = new Cesium.Cartesian3(radii.x, radii.y, radii.z);
+  panel.log("ellipsoid.radii =", `Cartesian3(${radii.x}, ${radii.y}, ${radii.z})`);
+};
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel", "radii: x, y, z eksenlerindeki yarıçaplar (metre). Üçü eşitse küre olur.")
+  .checkbox("show", true, panel.setter(g, "show", "ellipsoid"))
+  .slider("radii.x", { min: 20, max: 800, step: 10, value: 300 }, (v) => { radii.x = v; setRadii(); })
+  .slider("radii.y", { min: 20, max: 800, step: 10, value: 300 }, (v) => { radii.y = v; setRadii(); })
+  .slider("radii.z", { min: 20, max: 800, step: 10, value: 300 }, (v) => { radii.z = v; setRadii(); });
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 2200, pitch: -25 });
