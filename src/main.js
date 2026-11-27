@@ -41,3 +41,21 @@ for (const [e, n, name] of [
 viewer.entities.values.forEach((e) => panel.log("id:", e.id.slice(0, 8) + "…", "| name:", e.name));
 viewer.selectedEntity = byKey.get("0,0");
 flyHome(viewer, { range: 2500, pitch: -60 });
+
+let newName = "Gözetleme İHA";
+panel
+  .section("Adı değiştir", "Önce haritada bir noktaya tıklayın. name çalışırken değiştirilebilir; InfoBox başlığı ve etiket güncellenir.")
+  .text("name", newName, (v) => (newName = v))
+  .button("Seçili entity'ye uygula", () => {
+    const e = viewer.selectedEntity;
+    if (!e) return panel.log("Önce bir entity seçin.");
+    const old = e.name;
+    e.name = newName;
+    panel.log(`entity.name: "${old}" → "${e.name}"`);
+  })
+  .button("name = undefined", () => {
+    const e = viewer.selectedEntity;
+    if (!e) return panel.log("Önce bir entity seçin.");
+    e.name = undefined;
+    panel.log("entity.name = undefined → InfoBox başlığında id gösterilir:", e.id);
+  });
