@@ -65,3 +65,14 @@ panel
 panel
   .section("Çözünürlük", "slices: çevredeki kenar sayısı. 3 → üçgen prizma, 4 → kare prizma, 128 → pürüzsüz silindir.")
   .slider("slices", { min: 3, max: 128, value: 128 }, panel.setter(g, "slices", "cylinder"));
+
+panel
+  .section("Gölge ve görünürlük")
+  .select("shadows", SHADOW_MODE, "DISABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("cylinder.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "cylinder"));
+
+panel.log("Cylinder oluşturuldu. length =", g.length.getValue(), "m");
