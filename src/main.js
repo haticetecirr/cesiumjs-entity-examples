@@ -61,3 +61,15 @@ panel
   })
   .button("Uzağa git (3 km)", () => lookAtModel(3000, 45, -30))
   .button("Modele dön", () => lookAtModel());
+
+panel
+  .section(
+    "Yükseklik",
+    "Model 30 m yükseklikte. enableVerticalExaggeration açıkken scene.verticalExaggeration modelin yüksekliğini de çarpar.",
+  )
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "model"))
+  .checkbox("enableVerticalExaggeration", true, panel.setter(g, "enableVerticalExaggeration", "model"))
+  .slider("scene.verticalExaggeration", { min: 1, max: 5, step: 0.5, value: 1, hint: "sahne ayarı" }, (v) => {
+    viewer.scene.verticalExaggeration = v;
+    panel.log("scene.verticalExaggeration =", v);
+  });
