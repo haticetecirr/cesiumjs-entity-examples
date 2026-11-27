@@ -57,6 +57,9 @@ export function createPanel({ title, description, docUrl }) {
     if (typeof value === "number" || typeof value === "boolean") return String(value);
     if (value instanceof Cesium.JulianDate) return Cesium.JulianDate.toIso8601(value, 0);
     if (value instanceof Cesium.Color) return value.toCssColorString();
+    if (value instanceof Cesium.Cartesian3) {
+      return `Cartesian3(${value.x.toFixed(1)}, ${value.y.toFixed(1)}, ${value.z.toFixed(1)})`;
+    }
     const typeName = value.constructor?.name;
     if (typeName && /Property|Graphics|Entity$/.test(typeName)) return typeName;
     try {
