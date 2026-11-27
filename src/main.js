@@ -109,3 +109,31 @@ panel
   .checkbox("outline", false, panel.setter(g, "outline", "polygon"))
   .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "polygon"))
   .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "polygon"));
+
+const other = viewer.entities.add({
+  name: "İkinci alan",
+  polygon: {
+    hierarchy: [offset(200, 200, 0), offset(1500, 200, 0), offset(1500, 1200, 0), offset(200, 1200, 0)],
+    material: Cesium.Color.GOLD,
+    zIndex: 1,
+  },
+});
+
+panel
+  .section("Gölge, görünürlük ve sıralama", "zIndex ve classificationType yalnızca yere çizilen çokgenlerde etkilidir. Sarının zIndex'i 1.")
+  .select("shadows", SHADOW_MODE, "DISABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("polygon.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "polygon"))
+  .select("classificationType", CLASSIFICATION_TYPE, "BOTH", panel.setter(g, "classificationType", "polygon"))
+  .slider("zIndex", { min: 0, max: 2, value: 0 }, (v) => {
+    g.height = undefined;
+    g.extrudedHeight = undefined;
+    g.perPositionHeight = false;
+    g.zIndex = v;
+    panel.log("polygon.zIndex =", v, "| sarı polygon.zIndex =", other.polygon.zIndex.getValue());
+  });
+
+panel.log("Polygon oluşturuldu. Köşe sayısı:", g.hierarchy.getValue().positions.length);
