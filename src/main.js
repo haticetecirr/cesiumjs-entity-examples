@@ -82,3 +82,11 @@ panel
 panel
   .section("Yükseklik referansı")
   .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "ellipsoid"));
+
+panel
+  .section("Dolgu ve kenar")
+  .checkbox("fill", true, panel.setter(g, "fill", "ellipsoid"))
+  .select("material", surfaceMaterials(Cesium.Color.CYAN), "Color (yarı saydam)", panel.setter(g, "material", "ellipsoid"))
+  .checkbox("outline", false, panel.setter(g, "outline", "ellipsoid"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "ellipsoid"))
+  .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "ellipsoid"));
