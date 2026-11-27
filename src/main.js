@@ -64,3 +64,18 @@ panel
   .color("fillColor", "#ffffff", panel.setter(g, "fillColor", "label"))
   .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "label"))
   .slider("outlineWidth", { min: 0, max: 10, value: 1, hint: "piksel, style OUTLINE içerirse" }, panel.setter(g, "outlineWidth", "label"));
+
+panel
+  .section("Arka plan")
+  .checkbox("showBackground", false, panel.setter(g, "showBackground", "label"))
+  .color("backgroundColor", "#2a3646", panel.setter(g, "backgroundColor", "label"), { alpha: 0.8 })
+  .slider("backgroundPadding x", { min: 0, max: 30, value: 7, hint: "piksel" }, (x) => {
+    const p = g.backgroundPadding?.getValue() ?? new Cesium.Cartesian2(7, 5);
+    g.backgroundPadding = new Cesium.Cartesian2(x, p.y);
+    panel.log("label.backgroundPadding =", g.backgroundPadding.getValue());
+  })
+  .slider("backgroundPadding y", { min: 0, max: 30, value: 5, hint: "piksel" }, (y) => {
+    const p = g.backgroundPadding?.getValue() ?? new Cesium.Cartesian2(7, 5);
+    g.backgroundPadding = new Cesium.Cartesian2(p.x, y);
+    panel.log("label.backgroundPadding =", g.backgroundPadding.getValue());
+  });
