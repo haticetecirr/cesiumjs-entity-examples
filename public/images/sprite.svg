@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 128 64">
+  <!-- İki ikonlu sprite: solda İHA, sağda hedef. imageSubRegion örneği için. -->
+  <rect x="0" y="0" width="64" height="64" fill="#e3f2fd"/>
+  <g stroke="#0d47a1" stroke-width="4" stroke-linecap="round">
+    <line x1="16" y1="16" x2="48" y2="48"/>
+    <line x1="48" y1="16" x2="16" y2="48"/>
+  </g>
+  <g fill="#90caf9" stroke="#0d47a1" stroke-width="3">
+    <circle cx="14" cy="14" r="10"/><circle cx="50" cy="14" r="10"/>
+    <circle cx="14" cy="50" r="10"/><circle cx="50" cy="50" r="10"/>
+  </g>
+  <rect x="64" y="0" width="64" height="64" fill="#ffebee"/>
+  <g fill="none" stroke="#c62828" stroke-width="5">
+    <circle cx="96" cy="32" r="26"/><circle cx="96" cy="32" r="14"/>
+  </g>
+  <circle cx="96" cy="32" r="5" fill="#c62828"/>
+</svg>

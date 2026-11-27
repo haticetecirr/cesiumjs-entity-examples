@@ -1,39 +1,49 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import {
+  DEPTH_TEST_DISTANCE,
+  DISTANCE_DISPLAY,
+  HEIGHT_REFERENCE,
+  HORIZONTAL_ORIGIN,
+  NEAR_FAR,
+  SPLIT_DIRECTION,
+  VERTICAL_ORIGIN,
+} from "./common/options.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.billboard → BillboardGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/BillboardGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.billboard",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>BillboardGraphics</code>: entity'nin <code>position</code> değerinde her zaman kameraya dönük bir resim (ikon) çizer. " +
+    "Kırmızı nokta billboard'un bağlı olduğu konumu gösterir.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/BillboardGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const IMAGES = {
+  "İHA ikonu (SVG dosyası)": "images/uav.svg",
+  "Sprite (iki ikon yan yana)": "images/sprite.svg",
+  "Cesium pin (PinBuilder, canvas)": () => new Cesium.PinBuilder().fromText("İHA", Cesium.Color.ROYALBLUE, 64),
+};
+
+const uav = viewer.entities.add({
+  name: "İHA-1",
+  position: offset(0, 0, 200),
+  point: { pixelSize: 6, color: Cesium.Color.RED, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+  billboard: {
+    show: true,
+    image: "images/uav.svg",
+    scale: 1.0,
   },
 });
+const g = uav.billboard;
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel")
+  .checkbox("show", true, panel.setter(g, "show", "billboard"))
+  .select("image", IMAGES, "İHA ikonu (SVG dosyası)", panel.setter(g, "image", "billboard"), "URL, canvas veya resim")
+  .slider("scale", { min: 0.1, max: 4, step: 0.1, value: 1 }, panel.setter(g, "scale", "billboard"));
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 1500, pitch: -30 });

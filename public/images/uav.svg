@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Basit dört rotorlu İHA ikonu (örnek için çizildi) -->
+  <g stroke="#0d47a1" stroke-width="4" stroke-linecap="round">
+    <line x1="16" y1="16" x2="48" y2="48"/>
+    <line x1="48" y1="16" x2="16" y2="48"/>
+  </g>
+  <g fill="#90caf9" stroke="#0d47a1" stroke-width="3">
+    <circle cx="14" cy="14" r="10"/>
+    <circle cx="50" cy="14" r="10"/>
+    <circle cx="14" cy="50" r="10"/>
+    <circle cx="50" cy="50" r="10"/>
+  </g>
+  <rect x="24" y="24" width="16" height="16" rx="3" fill="#1565c0" stroke="#fff" stroke-width="2"/>
+  <polygon points="32,4 37,12 27,12" fill="#e53935"/>
+</svg>
