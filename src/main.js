@@ -40,3 +40,10 @@ panel
   .slider("radii.z", { min: 20, max: 800, step: 10, value: 300 }, (v) => { radii.z = v; setRadii(); });
 
 flyHome(viewer, { range: 2200, pitch: -25 });
+
+panel
+  .section("İç yarıçap", "innerRadii verilirse elipsoit içi boş bir kabuğa dönüşür (kesme açılarıyla birlikte görünür).")
+  .slider("innerRadii", { min: 0, max: 280, step: 10, value: 0, hint: "0 = undefined, üç eksen eşit" }, (v) => {
+    g.innerRadii = v ? new Cesium.Cartesian3(v, v, v) : undefined;
+    panel.log("ellipsoid.innerRadii =", v ? `Cartesian3(${v}, ${v}, ${v})` : "undefined");
+  });
