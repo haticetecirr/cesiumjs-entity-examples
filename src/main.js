@@ -1,39 +1,47 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import { DISTANCE_DISPLAY, HEIGHT_REFERENCE, SHADOW_MODE } from "./common/options.js";
+import { surfaceMaterials } from "./common/materials.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.cylinder → CylinderGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/CylinderGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.cylinder",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>CylinderGraphics</code>: <code>position</code> merkezli silindir, koni veya kesik koni çizer. " +
+    "topRadius = 0 ile koni elde edilir; örneğin bir İHA'nın kamera görüş konisi.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/CylinderGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const cyl = viewer.entities.add({
+  name: "Silindir",
+  position: offset(0, 0, 200),
+  cylinder: {
+    show: true,
+    length: 400,
+    topRadius: 150,
+    bottomRadius: 150,
+    material: Cesium.Color.ORANGE.withAlpha(0.8),
   },
 });
+const g = cyl.cylinder;
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel", "Uzunluk ve yarıçaplar metre cinsindendir. position silindirin merkezidir.")
+  .checkbox("show", true, panel.setter(g, "show", "cylinder"))
+  .slider("length", { min: 10, max: 1000, step: 10, value: 400 }, panel.setter(g, "length", "cylinder"))
+  .slider("topRadius", { min: 0, max: 400, step: 5, value: 150 }, panel.setter(g, "topRadius", "cylinder"))
+  .slider("bottomRadius", { min: 0, max: 400, step: 5, value: 150 }, panel.setter(g, "bottomRadius", "cylinder"))
+  .button("Koni (topRadius = 0)", () => {
+    g.topRadius = 0;
+    panel.log("cylinder.topRadius = 0 → koni");
+  })
+  .button("Ters koni (bottomRadius = 0)", () => {
+    g.topRadius = 150;
+    g.bottomRadius = 0;
+    panel.log("cylinder.topRadius = 150, bottomRadius = 0 → ters koni (görüş konisi)");
+  });
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 2200, pitch: -25 });
