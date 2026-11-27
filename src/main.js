@@ -47,3 +47,26 @@ panel
   .slider("scale", { min: 0.1, max: 4, step: 0.1, value: 1 }, panel.setter(g, "scale", "billboard"));
 
 flyHome(viewer, { range: 1500, pitch: -30 });
+
+panel
+  .section("Renk ve dönüş")
+  .color("color", "#ffffff", panel.setter(g, "color", "billboard"), { hint: "resim rengiyle çarpılır" })
+  .slider("color alpha", { min: 0, max: 1, step: 0.05, value: 1 }, (a) => {
+    const c = g.color?.getValue() ?? Cesium.Color.WHITE;
+    g.color = c.withAlpha(a);
+    panel.log("billboard.color =", g.color.getValue());
+  })
+  .slider("rotation", { min: 0, max: 360, step: 5, value: 0, hint: "derece (Cesium radyan ister)" }, (d) => {
+    g.rotation = Cesium.Math.toRadians(d);
+    panel.log("billboard.rotation =", `${Cesium.Math.toRadians(d).toFixed(3)} rad (${d}°)`);
+  })
+  .select(
+    "alignedAxis",
+    {
+      "Cartesian3.ZERO (ekrana göre)": Cesium.Cartesian3.ZERO,
+      "Kuzey yönü (UNIT_Z)": Cesium.Cartesian3.UNIT_Z,
+    },
+    "Cartesian3.ZERO (ekrana göre)",
+    panel.setter(g, "alignedAxis", "billboard"),
+    "rotation hangi eksene göre",
+  );
