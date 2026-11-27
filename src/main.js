@@ -58,3 +58,19 @@ panel
     panel.log("ellipse.extrudedHeight =", v || "undefined");
   })
   .select("extrudedHeightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "extrudedHeightReference", "ellipse"));
+
+const deg = Cesium.Math.toRadians;
+panel
+  .section(
+    "Dönüş",
+    "rotation elipsin kendisini kuzeyden saat yönünün tersine döndürür. stRotation yalnızca dokuyu (materyali) döndürür; " +
+      "farkı görmek için Stripe/Image materyali seçin.",
+  )
+  .slider("rotation", { min: 0, max: 180, step: 5, value: 0, hint: "derece" }, (d) => {
+    g.rotation = deg(d);
+    panel.log("ellipse.rotation =", `${d}°`);
+  })
+  .slider("stRotation", { min: 0, max: 180, step: 5, value: 0, hint: "derece" }, (d) => {
+    g.stRotation = deg(d);
+    panel.log("ellipse.stRotation =", `${d}°`);
+  });
