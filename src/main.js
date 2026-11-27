@@ -62,3 +62,12 @@ panel
   .section("Dolgu")
   .checkbox("fill", true, panel.setter(g, "fill", "box"))
   .select("material", surfaceMaterials(Cesium.Color.DODGERBLUE), "Color (düz renk)", panel.setter(g, "material", "box"));
+
+panel
+  .section(
+    "Kenar çizgisi",
+    "Not: WebGL kısıtı nedeniyle çoğu tarayıcıda outlineWidth 1'den büyük çizilmez.",
+  )
+  .checkbox("outline", false, panel.setter(g, "outline", "box"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "box"))
+  .slider("outlineWidth", { min: 1, max: 10, value: 1 }, panel.setter(g, "outlineWidth", "box"));
