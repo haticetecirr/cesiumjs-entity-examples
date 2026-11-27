@@ -66,3 +66,8 @@ panel
   })
   .select("extrudedHeightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "extrudedHeightReference", "polygon"))
   .checkbox("perPositionHeight", false, panel.setter(g, "perPositionHeight", "polygon"));
+
+panel
+  .section("Kapaklar", "Yalnızca extrudedHeight verilmişken anlamlıdır: kapatılırsa hacmin üst/alt yüzü çizilmez.")
+  .checkbox("closeTop", true, panel.setter(g, "closeTop", "polygon"))
+  .checkbox("closeBottom", true, panel.setter(g, "closeBottom", "polygon"));
