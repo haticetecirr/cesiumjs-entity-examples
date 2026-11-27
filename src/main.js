@@ -79,3 +79,31 @@ panel
   .checkbox("outline", false, panel.setter(g, "outline", "corridor"))
   .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "corridor"))
   .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "corridor"));
+
+const other = viewer.entities.add({
+  name: "Kesişen yol",
+  corridor: {
+    positions: [offset(0, -1200, 0), offset(0, 1200, 0)],
+    width: 250,
+    material: Cesium.Color.ORANGERED,
+    zIndex: 1,
+  },
+});
+
+panel
+  .section("Gölge, görünürlük ve sıralama", "zIndex ve classificationType yalnızca yere çizilen koridorlarda etkilidir. Kırmızı yolun zIndex'i 1.")
+  .select("shadows", SHADOW_MODE, "DISABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("corridor.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "corridor"))
+  .select("classificationType", CLASSIFICATION_TYPE, "BOTH", panel.setter(g, "classificationType", "corridor"))
+  .slider("zIndex", { min: 0, max: 2, value: 0 }, (v) => {
+    g.height = undefined;
+    g.extrudedHeight = undefined;
+    g.zIndex = v;
+    panel.log("corridor.zIndex =", v, "| kırmızı corridor.zIndex =", other.corridor.zIndex.getValue());
+  });
+
+panel.log("Corridor oluşturuldu. width =", g.width.getValue(), "m");
