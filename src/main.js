@@ -61,3 +61,7 @@ panel
   .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "cylinder"))
   .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1'den büyüğü çizilmez" }, panel.setter(g, "outlineWidth", "cylinder"))
   .slider("numberOfVerticalLines", { min: 0, max: 64, value: 16 }, panel.setter(g, "numberOfVerticalLines", "cylinder"));
+
+panel
+  .section("Çözünürlük", "slices: çevredeki kenar sayısı. 3 → üçgen prizma, 4 → kare prizma, 128 → pürüzsüz silindir.")
+  .slider("slices", { min: 3, max: 128, value: 128 }, panel.setter(g, "slices", "cylinder"));
