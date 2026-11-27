@@ -1,0 +1,22 @@
+{
+  "name": "cesiumjs-entity-examples",
+  "version": "1.0.0",
+  "description": "CesiumJS Entity ConstructorOptions özelliklerinin her biri için ayrı branch'te çalışan örnekler",
+  "scripts": {
+    "postinstall": "node scripts/copy-cesium.mjs",
+    "predev": "node scripts/copy-cesium.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/copy-cesium.mjs",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "cesium": "1.147.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.8"
+  },
+  "private": true,
+  "type": "module"
+}
