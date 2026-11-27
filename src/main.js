@@ -49,3 +49,7 @@ panel
   .slider("width", { min: 1, max: 20, value: 4, hint: "piksel" }, panel.setter(g, "width", "path"))
   .slider("resolution", { min: 1, max: 60, value: 60, hint: "saniye" }, panel.setter(g, "resolution", "path"))
   .select("material", lineMaterials(Cesium.Color.YELLOW), "Color (düz renk)", panel.setter(g, "material", "path"));
+
+panel
+  .section("Görünürlük")
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "path"));
