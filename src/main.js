@@ -54,3 +54,21 @@ panel
 
 flyHome(viewer, { range: 3500, pitch: -40 });
 logPosition();
+
+const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+let clickToMove = false;
+handler.setInputAction((click) => {
+  if (!clickToMove) return;
+  const ground = viewer.camera.pickEllipsoid(click.position, viewer.scene.globe.ellipsoid);
+  if (!ground) return;
+  const c = Cesium.Cartographic.fromCartesian(ground);
+  uav.position = Cesium.Cartesian3.fromRadians(c.longitude, c.latitude, 300);
+  logPosition("position (tıklanan nokta, 300 m)");
+}, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+panel
+  .section("Tıklayarak taşı", "Açıkken haritada tıklanan noktanın 300 m üzerine taşınır (pickEllipsoid).")
+  .checkbox("tıklamayla taşı", false, (v) => {
+    clickToMove = v;
+    panel.log("Tıklamayla taşıma:", v ? "açık" : "kapalı");
+  });
