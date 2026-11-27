@@ -163,3 +163,43 @@ panel
     "undefined (varsayılan)",
     panel.setter(g, "environmentMapOptions", "model"),
   );
+
+panel
+  .section(
+    "Düğümler",
+    "nodeTransformations: modeldeki adlandırılmış düğümleri (node) taşır, döndürür, ölçekler. " +
+      "articulations: AGI_articulations uzantısı olan modellerdeki eklemleri ayarlar; CesiumDrone bu uzantıyı içermez.",
+  )
+  .select(
+    "nodeTransformations",
+    {
+      "undefined": undefined,
+      "Anten 3 kat büyük (Antenna_low)": () => ({
+        Antenna_low: new Cesium.NodeTransformationProperty({ scale: new Cesium.Cartesian3(3, 3, 3) }),
+      }),
+      "Kamera lensi 4 kat büyük (Lens_low)": () => ({
+        Lens_low: new Cesium.NodeTransformationProperty({ scale: new Cesium.Cartesian3(4, 4, 4) }),
+      }),
+      "Gövde 0.3 m yukarı (Body_low)": () => ({
+        Body_low: new Cesium.NodeTransformationProperty({ translation: new Cesium.Cartesian3(0, 0, 0.3) }),
+      }),
+    },
+    "undefined",
+    panel.setter(g, "nodeTransformations", "model"),
+  )
+  .select(
+    "articulations",
+    { "undefined": undefined, '{ "Gimbal Pitch": -30 }': { "Gimbal Pitch": -30 } },
+    "undefined",
+    (v, k) => {
+      g.articulations = v;
+      panel.log("model.articulations =", k, "→ CesiumDrone'da articulation olmadığı için görsel değişiklik olmaz");
+    },
+  )
+  .button("Düğüm adlarını yazdır", () => {
+    const primitive = viewer.scene.primitives._primitives
+      .flatMap((p) => p._primitives ?? [p])
+      .find((p) => p instanceof Cesium.Model);
+    const names = primitive?.sceneGraph?._runtimeNodes?.map((n) => n._name) ?? [];
+    panel.log("Model düğümleri:", names.join(", ") || "(model henüz yüklenmedi)");
+  });
