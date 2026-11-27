@@ -114,3 +114,12 @@ panel
   .section("Siluet", "Modelin çevresine piksel kalınlığında bir dış hat çizer (seçim vurgusu için kullanılır).")
   .color("silhouetteColor", "#ff0000", panel.setter(g, "silhouetteColor", "model"))
   .slider("silhouetteSize", { min: 0, max: 10, step: 0.5, value: 0, hint: "piksel" }, panel.setter(g, "silhouetteSize", "model"));
+
+panel
+  .section("Gölge ve görünürlük")
+  .select("shadows", SHADOW_MODE, "ENABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("model.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "model"));
