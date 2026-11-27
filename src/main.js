@@ -78,3 +78,12 @@ panel
 panel
   .section("Çözünürlük", "granularity: kenar noktaları arasındaki açı (radyan). Büyüdükçe elips çokgene dönüşür.")
   .slider("granularity", { min: 0.005, max: 0.5, step: 0.005, value: 0.015 }, panel.setter(g, "granularity", "ellipse"));
+
+panel
+  .section("Dolgu ve kenar", "numberOfVerticalLines yalnızca extrudedHeight ve outline birlikteyken görünür.")
+  .checkbox("fill", true, panel.setter(g, "fill", "ellipse"))
+  .select("material", surfaceMaterials(Cesium.Color.RED), "Color (yarı saydam)", panel.setter(g, "material", "ellipse"))
+  .checkbox("outline", false, panel.setter(g, "outline", "ellipse"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "ellipse"))
+  .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "ellipse"))
+  .slider("numberOfVerticalLines", { min: 0, max: 64, value: 16 }, panel.setter(g, "numberOfVerticalLines", "ellipse"));
