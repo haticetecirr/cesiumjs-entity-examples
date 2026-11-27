@@ -123,3 +123,43 @@ panel
     panel.log("model.shadows =", k, "| viewer.shadows =", viewer.shadows);
   })
   .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "model"));
+
+panel
+  .section(
+    "Işıklandırma",
+    "imageBasedLightingFactor: ortam (IBL) ışığının diffuse ve specular katkısı. lightColor: modeli aydınlatan ışığın rengi (Color). " +
+      "environmentMapOptions: dinamik ortam haritası ayarları.",
+  )
+  .slider("imageBasedLightingFactor (diffuse)", { min: 0, max: 1, step: 0.05, value: 1 }, (v) => {
+    const f = g.imageBasedLightingFactor?.getValue() ?? new Cesium.Cartesian2(1, 1);
+    g.imageBasedLightingFactor = new Cesium.Cartesian2(v, f.y);
+    panel.log("model.imageBasedLightingFactor =", g.imageBasedLightingFactor.getValue());
+  })
+  .slider("imageBasedLightingFactor (specular)", { min: 0, max: 1, step: 0.05, value: 1 }, (v) => {
+    const f = g.imageBasedLightingFactor?.getValue() ?? new Cesium.Cartesian2(1, 1);
+    g.imageBasedLightingFactor = new Cesium.Cartesian2(f.x, v);
+    panel.log("model.imageBasedLightingFactor =", g.imageBasedLightingFactor.getValue());
+  })
+  .select(
+    "lightColor",
+    {
+      "undefined (sahne ışığı)": undefined,
+      "Turuncu gün batımı": new Cesium.Color(1.0, 0.5, 0.2),
+      "Mavi": new Cesium.Color(0.3, 0.5, 1.0),
+      "Karanlık": new Cesium.Color(0.05, 0.05, 0.05),
+    },
+    "undefined (sahne ışığı)",
+    panel.setter(g, "lightColor", "model"),
+    "Color",
+  )
+  .select(
+    "environmentMapOptions",
+    {
+      "undefined (varsayılan)": undefined,
+      "{ enabled: false }": { enabled: false },
+      "{ brightness: 3.0 }": { brightness: 3.0 },
+      "{ saturation: 0.0 } (gri ortam)": { saturation: 0.0 },
+    },
+    "undefined (varsayılan)",
+    panel.setter(g, "environmentMapOptions", "model"),
+  );
