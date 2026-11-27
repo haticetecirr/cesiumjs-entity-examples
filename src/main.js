@@ -52,3 +52,15 @@ panel
   .slider("scale", { min: 0.2, max: 3, step: 0.1, value: 1 }, panel.setter(g, "scale", "label"));
 
 flyHome(viewer, { range: 1500, pitch: -30 });
+
+panel
+  .section("Renk ve stil")
+  .select(
+    "style",
+    { FILL: Cesium.LabelStyle.FILL, OUTLINE: Cesium.LabelStyle.OUTLINE, FILL_AND_OUTLINE: Cesium.LabelStyle.FILL_AND_OUTLINE },
+    "FILL",
+    panel.setter(g, "style", "label"),
+  )
+  .color("fillColor", "#ffffff", panel.setter(g, "fillColor", "label"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "label"))
+  .slider("outlineWidth", { min: 0, max: 10, value: 1, hint: "piksel, style OUTLINE içerirse" }, panel.setter(g, "outlineWidth", "label"));
