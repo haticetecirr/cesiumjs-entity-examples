@@ -203,3 +203,55 @@ panel
     const names = primitive?.sceneGraph?._runtimeNodes?.map((n) => n._name) ?? [];
     panel.log("Model düğümleri:", names.join(", ") || "(model henüz yüklenmedi)");
   });
+
+panel
+  .section(
+    "Kesme ve shader",
+    "clippingPlanes modelin bir kısmını keser. customShader GLSL ile modelin görünümünü değiştirir.",
+  )
+  .select(
+    "clippingPlanes",
+    {
+      "undefined": undefined,
+      "Üst yarıyı kes (normal 0, 0, -1)": () =>
+        new Cesium.ClippingPlaneCollection({
+          planes: [new Cesium.ClippingPlane(new Cesium.Cartesian3(0, 0, -1), 0.0)],
+          edgeWidth: 2.0,
+          edgeColor: Cesium.Color.YELLOW,
+        }),
+      "Sağ yarıyı kes (normal -1, 0, 0)": () =>
+        new Cesium.ClippingPlaneCollection({
+          planes: [new Cesium.ClippingPlane(new Cesium.Cartesian3(-1, 0, 0), 0.0)],
+          edgeWidth: 2.0,
+          edgeColor: Cesium.Color.CYAN,
+        }),
+    },
+    "undefined",
+    panel.setter(g, "clippingPlanes", "model"),
+  )
+  .select(
+    "customShader",
+    {
+      "undefined": undefined,
+      "Yüksekliğe göre renk": () =>
+        new Cesium.CustomShader({
+          fragmentShaderText: `
+            void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+              float h = clamp(fsInput.attributes.positionMC.z * 2.0 + 0.5, 0.0, 1.0);
+              material.diffuse = mix(vec3(0.1, 0.3, 1.0), vec3(1.0, 0.2, 0.1), h);
+            }`,
+        }),
+      "Siyah-beyaz": () =>
+        new Cesium.CustomShader({
+          fragmentShaderText: `
+            void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+              float g = dot(material.diffuse, vec3(0.299, 0.587, 0.114));
+              material.diffuse = vec3(g);
+            }`,
+        }),
+    },
+    "undefined",
+    panel.setter(g, "customShader", "model"),
+  );
+
+panel.log("Model eklendi:", g.uri.getValue(), "| konum:", `${HOME.lon}, ${HOME.lat}, 30 m`);
