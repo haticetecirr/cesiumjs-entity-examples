@@ -53,3 +53,7 @@ panel
   .slider("width", { min: 10, max: 800, step: 10, value: 200, hint: "metre" }, panel.setter(g, "width", "corridor"));
 
 flyHome(viewer, { range: 4500, pitch: -50 });
+
+panel
+  .section("Köşeler", "Dönüş noktalarındaki köşe biçimi. Farkı görmek için width'i büyütüp köşeye yakınlaşın.")
+  .select("cornerType", CORNER_TYPE, "ROUNDED", panel.setter(g, "cornerType", "corridor"));
