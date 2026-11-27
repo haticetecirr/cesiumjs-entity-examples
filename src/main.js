@@ -94,3 +94,25 @@ panel
   .button("Tümünü yazdır", () => fleet.forEach(dump));
 
 fleet[0].properties.definitionChanged.addEventListener(() => panel.log("iha-1.properties.definitionChanged tetiklendi"));
+
+panel
+  .section(
+    "Zamana bağlı değer",
+    "properties içindeki bir değer de Property olabilir. SampledProperty ile iha-1'in bataryası uçuş boyunca %100'den %10'a düşer.",
+  )
+  .button("iha-1.batarya = SampledProperty", () => {
+    const battery = new Cesium.SampledProperty(Number);
+    battery.addSample(start, 100);
+    battery.addSample(stop, 10);
+    fleet[0].properties.batarya = battery;
+    viewer.clock.shouldAnimate = true;
+    panel.log("iha-1.properties.batarya = SampledProperty(100 → 10). Zaman ilerledikçe renk yeşil → turuncu → kırmızı.");
+  })
+  .button("Şu anki bataryayı yazdır", () => {
+    panel.log(
+      `t = ${Cesium.JulianDate.secondsDifference(now(), start).toFixed(0)} s → iha-1 batarya:`,
+      fleet[0].properties.batarya.getValue(now()).toFixed(1),
+    );
+  });
+
+viewer.selectedEntityChanged.addEventListener((e) => e?.properties && dump(e));
