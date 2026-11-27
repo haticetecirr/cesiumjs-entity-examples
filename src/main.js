@@ -74,3 +74,7 @@ panel
     g.stRotation = deg(d);
     panel.log("ellipse.stRotation =", `${d}°`);
   });
+
+panel
+  .section("Çözünürlük", "granularity: kenar noktaları arasındaki açı (radyan). Büyüdükçe elips çokgene dönüşür.")
+  .slider("granularity", { min: 0.005, max: 0.5, step: 0.005, value: 0.015 }, panel.setter(g, "granularity", "ellipse"));
