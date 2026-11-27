@@ -10,7 +10,6 @@ import {
 
 // Entity.point → PointGraphics
 // https://cesium.com/learn/cesiumjs/ref-doc/PointGraphics.html#.ConstructorOptions
-// @commit: temel point örneği (show, pixelSize, color)
 
 const viewer = createViewer();
 const panel = createPanel({
@@ -53,14 +52,10 @@ panel
 
 flyHome(viewer, { range: 1500, pitch: -30 });
 
-// @commit: outlineColor ve outlineWidth seçenekleri
-
 panel
   .section("Kenar çizgisi")
   .color("outlineColor", "#ffffff", panel.setter(g, "outlineColor", "point"))
   .slider("outlineWidth", { min: 0, max: 15, value: 0, hint: "piksel" }, panel.setter(g, "outlineWidth", "point"));
-
-// @commit: heightReference seçeneği
 
 panel
   .section(
@@ -69,8 +64,6 @@ panel
       "Bu örnekte arazi düz olduğu için RELATIVE ile NONE aynı görünür.",
   )
   .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "point"));
-
-// @commit: scaleByDistance ve translucencyByDistance seçenekleri
 
 panel
   .section(
@@ -81,8 +74,6 @@ panel
   .select("translucencyByDistance", NEAR_FAR, "Kapalı (undefined)", panel.setter(g, "translucencyByDistance", "point"))
   .button("Yakına git (500 m)", () => flyHome(viewer, { range: 500, pitch: -30, duration: 1 }))
   .button("Uzağa git (12 km)", () => flyHome(viewer, { range: 12000, pitch: -30, duration: 1 }));
-
-// @commit: distanceDisplayCondition ve disableDepthTestDistance seçenekleri
 
 // Noktanın önünde duran bir duvar: disableDepthTestDistance etkisini görmek için.
 viewer.entities.add({
@@ -101,8 +92,6 @@ panel
   .button("Binanın arkasından bak", () =>
     flyHome(viewer, { range: 900, pitch: -5, heading: 180, duration: 1 }),
   );
-
-// @commit: splitDirection seçeneği
 
 // Ekranı ikiye bölen çizgi; splitDirection hangi yarıda çizileceğini belirler.
 viewer.scene.splitPosition = 0.5;
