@@ -62,7 +62,7 @@ değiştirin; her değişiklik sağ alttaki **Çıktı** kutusuna ve tarayıcı 
 
 ![plane ekran görüntüsü](docs/plane.png)
 
-*Ekran görüntüsü: `plane = eğik (1, 0, 1)`, `material = ImageMaterialProperty`, `outline = true`.*
+*Ekran görüntüsü: `plane = eğik (1, 0, 1)`, `material = ImageMaterialProperty`, `outline = true`, kamera doğudan bakıyor.*
 
 - `normal = UNIT_Z` yere paralel yatay bir levha, `UNIT_X`/`UNIT_Y` ise dikey levhalar verir. Eğik normal ile düzlem 45° yatırılır.
 - `distance` değeri sıfırdan farklıyken düzlem kırmızı noktadan (position) normal doğrultusunda kayar; örnekte -200 m ile düzlem doğuya taşınır.
