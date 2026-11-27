@@ -76,3 +76,26 @@ panel
   .button("Takibi bırak", () => (viewer.trackedEntity = undefined));
 
 track();
+
+panel
+  .section(
+    "Hareket halinde",
+    "Uçan İHA'da viewFrom yine başlangıç ofsetidir; trackingReferenceFrame VELOCITY olursa ofset İHA'nın gidiş yönüne göre uygulanır.",
+  )
+  .button("Uçuşu başlat (ENU)", () => {
+    uav.position = flight.position;
+    uav.orientation = new Cesium.VelocityOrientationProperty(flight.position);
+    uav.trackingReferenceFrame = Cesium.TrackingReferenceFrame.ENU;
+    viewer.clock.shouldAnimate = true;
+    track();
+    panel.log("Uçuş + ENU: ofset doğu/kuzey eksenlerine göre, kamera kuzeye sabit.");
+  })
+  .button("Uçuşu başlat (VELOCITY)", () => {
+    uav.position = flight.position;
+    uav.orientation = new Cesium.VelocityOrientationProperty(flight.position);
+    uav.trackingReferenceFrame = Cesium.TrackingReferenceFrame.VELOCITY;
+    viewer.clock.shouldAnimate = true;
+    track();
+    panel.log("Uçuş + VELOCITY: ofset İHA'nın gidiş yönüne göre (x ekseni = ileri).");
+  })
+  .button("Kamera konumunu yazdır", logCamera);
