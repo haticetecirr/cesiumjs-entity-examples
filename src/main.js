@@ -53,3 +53,11 @@ panel
   .slider("dimensions.y", { min: 50, max: 1500, step: 10, value: dims.y, hint: "metre" }, (v) => { dims.y = v; setDims(); });
 
 flyHome(viewer, { range: 2500, pitch: -25, heading: 20 });
+
+panel
+  .section("Dolgu ve kenar")
+  .checkbox("fill", true, panel.setter(g, "fill", "plane"))
+  .select("material", surfaceMaterials(Cesium.Color.LIGHTSKYBLUE), "Color (düz renk)", panel.setter(g, "material", "plane"))
+  .checkbox("outline", false, panel.setter(g, "outline", "plane"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "plane"))
+  .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "plane"));
