@@ -77,3 +77,30 @@ panel
     uav.orientation = undefined;
     panel.log("orientation = undefined → varsayılan yönelim; kutu da varsayılana döner");
   });
+
+panel
+  .section(
+    "Hareket yönüne bak",
+    "VelocityOrientationProperty, zamana bağlı konumun hızından yönelim hesaplar: İHA burnunu gittiği yöne çevirir.",
+  )
+  .button("Uçuş + VelocityOrientationProperty", () => {
+    uav.position = flight.position;
+    uav.orientation = new Cesium.VelocityOrientationProperty(flight.position);
+    uav.path = { leadTime: 0, trailTime: 30, width: 3, material: Cesium.Color.YELLOW };
+    viewer.clock.shouldAnimate = true;
+    viewer.trackedEntity = uav;
+    panel.log("position = SampledPositionProperty, orientation = VelocityOrientationProperty, kamera İHA'yı takip ediyor");
+  })
+  .button("Uçuş, orientation = undefined", () => {
+    uav.position = flight.position;
+    uav.orientation = undefined;
+    viewer.clock.shouldAnimate = true;
+    viewer.trackedEntity = uav;
+    panel.log("orientation = undefined → İHA hareket etse de hep aynı yöne bakar");
+  })
+  .button("Takibi bırak", () => {
+    viewer.trackedEntity = undefined;
+    uav.position = position;
+    viewer.clock.shouldAnimate = false;
+    lookAt();
+  });
