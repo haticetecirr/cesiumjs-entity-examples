@@ -93,3 +93,19 @@ panel
     viewer.clock.shouldAnimate = v;
     panel.log("viewer.clock.shouldAnimate =", v);
   });
+
+panel
+  .section("Renk", "colorBlendMode MIX iken colorBlendAmount 0 → orijinal doku, 1 → tamamen color.")
+  .color("color", "#ffffff", panel.setter(g, "color", "model"))
+  .slider("color alpha", { min: 0, max: 1, step: 0.05, value: 1 }, (a) => {
+    const c = g.color?.getValue() ?? Cesium.Color.WHITE;
+    g.color = c.withAlpha(a);
+    panel.log("model.color =", g.color.getValue());
+  })
+  .select(
+    "colorBlendMode",
+    { HIGHLIGHT: Cesium.ColorBlendMode.HIGHLIGHT, REPLACE: Cesium.ColorBlendMode.REPLACE, MIX: Cesium.ColorBlendMode.MIX },
+    "HIGHLIGHT",
+    panel.setter(g, "colorBlendMode", "model"),
+  )
+  .slider("colorBlendAmount", { min: 0, max: 1, step: 0.05, value: 0.5 }, panel.setter(g, "colorBlendAmount", "model"));
