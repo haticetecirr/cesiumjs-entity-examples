@@ -7,7 +7,9 @@ const cesiumBaseUrl = "cesium";
 export default defineConfig({
   base: "./",
   define: {
-    CESIUM_BASE_URL: JSON.stringify(`./${cesiumBaseUrl}/`),
+    // Sayfanın adresine göre çözülür; böylece hem `npm run dev` hem de alt
+    // klasörde yayınlanan `npm run build` çıktısı doğru adresi kullanır.
+    CESIUM_BASE_URL: `new URL("./${cesiumBaseUrl}/", document.baseURI).href`,
   },
   server: { port: 5173, open: true },
 });

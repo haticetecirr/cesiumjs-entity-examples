@@ -11,10 +11,34 @@ export const HOME = { lon: 29.9406, lat: 40.8222 };
 const ionToken = import.meta.env.VITE_CESIUM_ION_TOKEN;
 
 /**
+ * Adres çubuğuna `?offline` eklenirse internet gerektirmeyen, Cesium ile
+ * birlikte gelen düşük çözünürlüklü Natural Earth II altlığı kullanılır.
+ * İnternet yoksa ya da OSM sunucularına erişilemiyorsa işe yarar.
+ */
+const offline = new URLSearchParams(window.location.search).has("offline");
+
+function createBaseLayer() {
+  if (offline) {
+    return Cesium.ImageryLayer.fromProviderAsync(
+      Cesium.TileMapServiceImageryProvider.fromUrl(
+        Cesium.buildModuleUrl("Assets/Textures/NaturalEarthII"),
+      ),
+    );
+  }
+  if (ionToken) {
+    return Cesium.ImageryLayer.fromWorldImagery();
+  }
+  return new Cesium.ImageryLayer(
+    new Cesium.OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/" }),
+  );
+}
+
+/**
  * Tüm branch'lerde ortak kullanılan Viewer kurulumu.
  *
  * Varsayılan olarak Cesium ion token'ı GEREKMEZ: altlık olarak OpenStreetMap,
- * arazi olarak düz elipsoit kullanılır. .env dosyasına VITE_CESIUM_ION_TOKEN
+ * arazi olarak düz elipsoit kullanılır. Adrese `?offline` eklenirse internet
+ * gerektirmeyen yerleşik Natural Earth II altlığı kullanılır. .env dosyasına VITE_CESIUM_ION_TOKEN
  * yazılırsa Cesium ion görüntüleri ve (istenirse) dünya arazisi açılır.
  *
  * @param {object} [options]
@@ -30,13 +54,7 @@ export function createViewer(options = {}) {
   }
 
   const viewer = new Cesium.Viewer("cesiumContainer", {
-    baseLayer: ionToken
-      ? Cesium.ImageryLayer.fromWorldImagery()
-      : new Cesium.ImageryLayer(
-          new Cesium.OpenStreetMapImageryProvider({
-            url: "https://tile.openstreetmap.org/",
-          }),
-        ),
+    baseLayer: createBaseLayer(),
     terrain:
       ionToken && worldTerrain ? Cesium.Terrain.fromWorldTerrain() : undefined,
     baseLayerPicker: false,
