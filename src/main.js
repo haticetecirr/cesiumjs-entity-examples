@@ -87,3 +87,33 @@ panel
   .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "ellipse"))
   .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "ellipse"))
   .slider("numberOfVerticalLines", { min: 0, max: 64, value: 16 }, panel.setter(g, "numberOfVerticalLines", "ellipse"));
+
+// İkinci, çakışan bir yer elipsi: zIndex farkını göstermek için.
+const other = viewer.entities.add({
+  name: "İkinci bölge",
+  position: offset(600, 300, 0),
+  ellipse: { semiMajorAxis: 500, semiMinorAxis: 500, material: Cesium.Color.YELLOW, zIndex: 1 },
+});
+
+panel
+  .section(
+    "Gölge, görünürlük ve sıralama",
+    "classificationType ve zIndex yalnızca yere çizilen (height ve extrudedHeight tanımsız) elipslerde etkilidir. " +
+      "Sarı dairenin zIndex değeri 1.",
+  )
+  .select("shadows", SHADOW_MODE, "DISABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("ellipse.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "ellipse"))
+  .select("classificationType", CLASSIFICATION_TYPE, "BOTH", panel.setter(g, "classificationType", "ellipse"))
+  .slider("zIndex", { min: 0, max: 2, value: 0 }, (v) => {
+    // zIndex'in çalışması için yere çizilmesi gerekir: height tanımsız olmalı.
+    g.height = undefined;
+    g.extrudedHeight = undefined;
+    g.zIndex = v;
+    panel.log("ellipse.zIndex =", v, "| sarı ellipse.zIndex =", other.ellipse.zIndex.getValue());
+  });
+
+panel.log("Ellipse oluşturuldu. semiMajorAxis =", g.semiMajorAxis.getValue(), "semiMinorAxis =", g.semiMinorAxis.getValue());
