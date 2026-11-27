@@ -110,3 +110,17 @@ panel
 panel
   .section("Yükseklik referansı", "CLAMP_TO_* seçenekleri etiketi 200 m'den yere indirir.")
   .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "label"));
+
+panel
+  .section("Mesafeye göre değişim", "Etkiyi görmek için yakınlaşıp uzaklaşın.")
+  .select("scaleByDistance", NEAR_FAR, "Kapalı (undefined)", panel.setter(g, "scaleByDistance", "label"))
+  .select("translucencyByDistance", NEAR_FAR, "Kapalı (undefined)", panel.setter(g, "translucencyByDistance", "label"))
+  .select(
+    "pixelOffsetScaleByDistance",
+    NEAR_FAR,
+    "Kapalı (undefined)",
+    panel.setter(g, "pixelOffsetScaleByDistance", "label"),
+    "pixelOffset y'yi önce 80 yapın",
+  )
+  .button("Yakına git (500 m)", () => flyHome(viewer, { range: 500, pitch: -30, duration: 1 }))
+  .button("Uzağa git (12 km)", () => flyHome(viewer, { range: 12000, pitch: -30, duration: 1 }));
