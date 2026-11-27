@@ -68,3 +68,15 @@ panel
     panel.log("rectangle.extrudedHeight =", v || "undefined");
   })
   .select("extrudedHeightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "extrudedHeightReference", "rectangle"));
+
+panel
+  .section("Dönüş ve çözünürlük", "rotation şekli, stRotation yalnızca dokuyu döndürür.")
+  .slider("rotation", { min: 0, max: 90, step: 5, value: 0, hint: "derece" }, (d) => {
+    g.rotation = Cesium.Math.toRadians(d);
+    panel.log("rectangle.rotation =", `${d}°`);
+  })
+  .slider("stRotation", { min: 0, max: 180, step: 5, value: 0, hint: "derece" }, (d) => {
+    g.stRotation = Cesium.Math.toRadians(d);
+    panel.log("rectangle.stRotation =", `${d}°`);
+  })
+  .slider("granularity", { min: 0.0005, max: 0.05, step: 0.0005, value: 0.0175, hint: "radyan" }, panel.setter(g, "granularity", "rectangle"));
