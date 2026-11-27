@@ -1,39 +1,55 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import {
+  CLASSIFICATION_TYPE,
+  CORNER_TYPE,
+  DISTANCE_DISPLAY,
+  HEIGHT_REFERENCE,
+  SHADOW_MODE,
+} from "./common/options.js";
+import { surfaceMaterials } from "./common/materials.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.corridor → CorridorGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/CorridorGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.corridor",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>CorridorGraphics</code>: bir merkez hattı boyunca belirli genişlikte (metre) bir şerit çizer. " +
+    "Polyline'dan farkı genişliğin piksel değil metre olmasıdır. Örnek: İHA'nın uçuş koridoru.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/CorridorGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const PATHS = {
+  "Zikzak hat": [offset(-1500, -600, 0), offset(-500, 600, 0), offset(500, -600, 0), offset(1500, 600, 0)],
+  "L şeklinde hat": [offset(-1200, 800, 0), offset(-1200, -600, 0), offset(1200, -600, 0)],
+};
+
+const corridor = viewer.entities.add({
+  name: "Uçuş koridoru",
+  corridor: {
+    show: true,
+    positions: PATHS["Zikzak hat"],
+    width: 200,
+    material: Cesium.Color.TEAL.withAlpha(0.7),
   },
+});
+const g = corridor.corridor;
+
+// Merkez hattını göstermek için ince bir çizgi.
+const centerLine = viewer.entities.add({
+  polyline: { positions: PATHS["Zikzak hat"], width: 2, material: Cesium.Color.WHITE, clampToGround: true },
 });
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel", "Beyaz ince çizgi koridorun merkez hattıdır (positions).")
+  .checkbox("show", true, panel.setter(g, "show", "corridor"))
+  .select("positions", PATHS, "Zikzak hat", (v, k) => {
+    g.positions = v;
+    centerLine.polyline.positions = v;
+    panel.log("corridor.positions =", k);
+  })
+  .slider("width", { min: 10, max: 800, step: 10, value: 200, hint: "metre" }, panel.setter(g, "width", "corridor"));
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 4500, pitch: -50 });
