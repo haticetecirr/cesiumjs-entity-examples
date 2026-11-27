@@ -1,39 +1,70 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import { CORNER_TYPE, DISTANCE_DISPLAY, SHADOW_MODE } from "./common/options.js";
+import { surfaceMaterials } from "./common/materials.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.polylineVolume → PolylineVolumeGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/PolylineVolumeGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.polylineVolume",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>PolylineVolumeGraphics</code>: 2B bir kesit şeklini (<code>shape</code>) bir hat (<code>positions</code>) boyunca " +
+    "süpürerek boru, tünel, kiriş gibi hacimler oluşturur. Şekil metre cinsindendir.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/PolylineVolumeGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+function circle(radius, n = 24) {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    return new Cesium.Cartesian2(radius * Math.cos(a), radius * Math.sin(a));
+  });
+}
+function star(outer, inner, arms = 5) {
+  return Array.from({ length: arms * 2 }, (_, i) => {
+    const r = i % 2 ? inner : outer;
+    const a = (i / (arms * 2)) * Math.PI * 2;
+    return new Cesium.Cartesian2(r * Math.cos(a), r * Math.sin(a));
+  });
+}
+const SHAPES = {
+  "Daire (r = 60 m)": circle(60),
+  "Kare (120 m)": [
+    new Cesium.Cartesian2(-60, -60),
+    new Cesium.Cartesian2(60, -60),
+    new Cesium.Cartesian2(60, 60),
+    new Cesium.Cartesian2(-60, 60),
+  ],
+  "Yıldız": star(90, 40),
+  "Üçgen": [new Cesium.Cartesian2(-70, -50), new Cesium.Cartesian2(70, -50), new Cesium.Cartesian2(0, 70)],
+};
+
+const PATHS = {
+  "Kıvrımlı boru hattı": [
+    offset(-1500, -500, 200),
+    offset(-500, 500, 200),
+    offset(500, -500, 200),
+    offset(1500, 500, 200),
+  ],
+  "Düz hat": [offset(-1500, 0, 200), offset(1500, 0, 200)],
+};
+
+const pipe = viewer.entities.add({
+  name: "Boru hattı",
+  polylineVolume: {
+    show: true,
+    positions: PATHS["Kıvrımlı boru hattı"],
+    shape: SHAPES["Daire (r = 60 m)"],
+    material: Cesium.Color.STEELBLUE,
   },
 });
+const g = pipe.polylineVolume;
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel")
+  .checkbox("show", true, panel.setter(g, "show", "polylineVolume"))
+  .select("positions", PATHS, "Kıvrımlı boru hattı", panel.setter(g, "positions", "polylineVolume"))
+  .select("shape", SHAPES, "Daire (r = 60 m)", panel.setter(g, "shape", "polylineVolume"), "Cartesian2[] kesit");
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 4000, pitch: -30 });
