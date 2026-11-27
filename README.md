@@ -83,8 +83,8 @@ istenirse:
 ## Proje yapısı
 
 ```
-├── index.html
-├── vite.config.js            # CESIUM_BASE_URL ayarı
+├── index.html                # CESIUM_BASE_URL ayarı
+├── vite.config.js
 ├── scripts/copy-cesium.mjs   # Cesium Workers/Assets dosyalarını public/cesium'a kopyalar
 └── src/
     ├── main.js               # Her branch'te değişen örnek kodu
