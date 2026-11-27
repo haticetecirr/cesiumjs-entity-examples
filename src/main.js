@@ -1,39 +1,48 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, createFlight, offset, flyHome } from "./common/index.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.properties
+// https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions
 
-const viewer = createViewer();
+const viewer = createViewer({ timeline: true });
+const { start, stop } = createFlight(viewer, { duration: 120, multiplier: 5 });
 
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.properties",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
+    "<code>properties</code> (PropertyBag | Object): entity'ye eklenen kullanıcı tanımlı veriler (seri no, batarya, görev ...). " +
+    "Doğrudan görsel etkisi yoktur; değerler Çıktı kutusunda ve stil kurallarında kullanılır.",
   docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-  },
-});
+const fleet = [
+  { id: "iha-1", seriNo: "KOU-001", model: "Quad-X", gorev: "Keşif", batarya: 82, east: -300 },
+  { id: "iha-2", seriNo: "KOU-002", model: "Quad-X", gorev: "Haritalama", batarya: 45, east: 400 },
+  { id: "iha-3", seriNo: "KOU-003", model: "Hexa-H", gorev: "Keşif", batarya: 18, east: 1100 },
+].map((d) =>
+  viewer.entities.add({
+    id: d.id,
+    name: d.id,
+    position: offset(d.east, 0, 0),
+    // Düz nesne verilir; Cesium onu PropertyBag'e çevirir.
+    properties: { seriNo: d.seriNo, model: d.model, gorev: d.gorev, batarya: d.batarya },
+    point: { pixelSize: 16, color: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 2 },
+    label: {
+      text: d.id,
+      font: "13px sans-serif",
+      pixelOffset: new Cesium.Cartesian2(0, -24),
+      showBackground: true,
+    },
+  }),
+);
 
-panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+const now = () => viewer.clock.currentTime;
+function dump(entity) {
+  const bag = entity.properties;
+  const obj = Object.fromEntries(bag.propertyNames.map((n) => [n, bag[n].getValue(now())]));
+  panel.log(`${entity.id}.properties →`, JSON.stringify(obj));
+}
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+fleet.forEach(dump);
+panel.log("iha-1.properties türü:", fleet[0].properties.constructor.name, "| propertyNames:", fleet[0].properties.propertyNames.join(", "));
+flyHome(viewer, { range: 2500, pitch: -55 });
