@@ -73,3 +73,50 @@ flyToTileset().then((t) => {
   if (!t) return;
   panel.log("Tileset yüklendi. asset.version =", t.asset.version, "| tilesetVersion =", t.asset.tilesetVersion);
 });
+
+let loaded = 0;
+panel
+  .section(
+    "Detay seviyesi (LOD)",
+    "maximumScreenSpaceError: kabul edilen en büyük ekran hatası (piksel). Küçük değer daha detaylı (alt) tile'ları yükler, " +
+      "büyük değer kaba (üst) tile ile yetinir. Bu tileset'te 1 ana + 4 alt tile var.",
+  )
+  .slider("maximumScreenSpaceError", { min: 1, max: 256, step: 1, value: 16, hint: "piksel, varsayılan 16" }, (v) => {
+    g.maximumScreenSpaceError = v;
+    loaded = 0;
+    panel.log("tileset.maximumScreenSpaceError =", v);
+  })
+  .checkbox(
+    "debugShowBoundingVolume",
+    false,
+    (v) => {
+      const t = findTileset();
+      if (t) t.debugShowBoundingVolume = v;
+      panel.log("(yardımcı) Cesium3DTileset.debugShowBoundingVolume =", v);
+    },
+    "Entity seçeneği değil, tile sınırlarını gösterir",
+  )
+  .button("Çizilen tile sayısını yazdır", () => {
+    const t = findTileset();
+    if (!t) return;
+    panel.log(
+      "Seçilen (çizilen) tile:",
+      t.statistics.selected,
+      "| bellekteki tile içeriği:",
+      t.statistics.numberOfTilesWithContentReady,
+      "| yeni yüklenen:",
+      loaded,
+    );
+  });
+
+// Yüklenen her tile'ı Çıktı kutusuna yaz.
+// uri değiştiğinde yeni bir tileset oluştuğu için kontrol sürekli yapılır.
+setInterval(() => {
+  const t = findTileset();
+  if (!t || t.__hooked) return;
+  t.__hooked = true;
+  t.tileLoad.addEventListener((tile) => {
+    loaded++;
+    panel.log("tileLoad:", tile.content.url.split("/").pop().split("?")[0]);
+  });
+}, 200);
