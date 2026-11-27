@@ -48,3 +48,16 @@ function lookAtModel(range = 12, heading = 45, pitch = -20) {
   viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
 }
 lookAtModel();
+
+panel
+  .section(
+    "Ekran boyutu",
+    "minimumPixelSize: model uzaktayken en az bu kadar piksel görünür. maximumScale: bu büyütmenin üst sınırı.",
+  )
+  .slider("minimumPixelSize", { min: 0, max: 256, step: 8, value: 0, hint: "piksel" }, panel.setter(g, "minimumPixelSize", "model"))
+  .slider("maximumScale", { min: 0, max: 20000, step: 500, value: 0, hint: "0 = undefined" }, (v) => {
+    g.maximumScale = v || undefined;
+    panel.log("model.maximumScale =", v || "undefined");
+  })
+  .button("Uzağa git (3 km)", () => lookAtModel(3000, 45, -30))
+  .button("Modele dön", () => lookAtModel());
