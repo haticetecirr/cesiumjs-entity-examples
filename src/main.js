@@ -83,3 +83,47 @@ panel
       panel.log(`${fleet.name} çocukları:`, children.join(", ") || "(yok)");
     }
   });
+
+const command = viewer.entities.add({ id: "komuta", name: "Komuta" });
+
+/** child.parent = parent ataması bir döngü oluşturur mu? */
+function wouldCreateCycle(child, parent) {
+  for (let p = parent; p; p = p.parent) {
+    if (p === child) return true;
+  }
+  return false;
+}
+panel
+  .section(
+    "İç içe hiyerarşi",
+    "Filo A ve B'yi 'Komuta' altına bağlayınca Komuta gizlendiğinde iki filonun tüm İHA'ları gizlenir.",
+  )
+  .button("Filoları Komuta altına bağla", () => {
+    fleetA.parent = command;
+    fleetB.parent = command;
+    panel.log("filo-a.parent = filo-b.parent = komuta");
+  })
+  .checkbox("Komuta.show", true, (v) => {
+    command.show = v;
+    panel.log("komuta.show =", v);
+    logState();
+  })
+  .button("Döngü kontrolü: komuta.parent = iha-a1", () => {
+    // Cesium parent döngüsünü engellemez; döngü oluşursa isShowing sonsuz özyinelemeye
+    // girer ve "Maximum call stack size exceeded" ile render durur. Bu yüzden önce kontrol edilir.
+    if (wouldCreateCycle(command, a1)) {
+      panel.log("UYARI: komuta.parent = iha-a1 döngü oluşturur (iha-a1 → filo-a → komuta → iha-a1). Atama yapılmadı.");
+    } else {
+      command.parent = a1;
+      panel.log("komuta.parent = iha-a1");
+    }
+  })
+  .note(
+    "Not: parent yalnızca görünürlüğü etkiler. Ebeveynin position/orientation değeri çocuklara uygulanmaz; " +
+      "aşağıdaki düğme Filo A'ya konum verir ama çocuklar yerinde kalır.",
+  )
+  .button("Filo A'ya position ver", () => {
+    fleetA.position = offset(0, 900, 0);
+    fleetA.point = { pixelSize: 20, color: Cesium.Color.YELLOW };
+    panel.log("filo-a.position verildi → iha-a1 konumu değişmedi:", a1.position.getValue(viewer.clock.currentTime));
+  });
