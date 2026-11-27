@@ -20,7 +20,7 @@ function addUav(east, north, name) {
     point: { pixelSize: 14, color: Cesium.Color.DEEPSKYBLUE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
     // Etiket metni entity.name'den okunur; name değişince etiket de değişir.
     label: {
-      text: new Cesium.CallbackProperty(() => entity(east, north)?.name ?? "(name yok)", false),
+      text: new Cesium.CallbackProperty(() => entity(east, north)?.name ?? "name: undefined", false),
       font: "14px sans-serif",
       pixelOffset: new Cesium.Cartesian2(0, -22),
       showBackground: true,

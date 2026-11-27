@@ -23,7 +23,7 @@ e.name = "Gözetleme İHA"; // çalışırken değiştirilebilir
 | Durum | Değer | Sonuç |
 |---|---|---|
 | Ad verildi | `"Keşif İHA-1"`, `"Keşif İHA-2"` | InfoBox başlığında ve etikette görünür. |
-| Ad verilmedi | `undefined` | InfoBox başlığında id gösterilir, etikette "(name yok)". |
+| Ad verilmedi | `undefined` | InfoBox başlığında id gösterilir, etikette "name: undefined". |
 | Aynı ad iki entity'de | `"Keşif İHA-1"` × 2 | Hata yok; id'leri farklı iki entity oluşur. |
 | Çalışırken değiştirme | metin kutusundaki değer | InfoBox başlığı ve etiket anında güncellenir, `definitionChanged` olayı tetiklenir. |
 | `name = undefined` | – | Başlık id'ye döner. |
