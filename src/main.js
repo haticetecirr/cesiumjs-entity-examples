@@ -1,39 +1,66 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, createFlight } from "./common/index.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.trackingReferenceFrame
+// https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions
 
-const viewer = createViewer();
+const viewer = createViewer({ timeline: true });
+const flight = createFlight(viewer, { duration: 120, multiplier: 3 });
 
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.trackingReferenceFrame",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
+    "<code>trackingReferenceFrame</code> (TrackingReferenceFrame): kamera bu entity'yi takip ederken " +
+    "(<code>viewer.trackedEntity</code>) hangi referans çerçevesinin kullanılacağı. Kameranın İHA ile birlikte dönüp dönmeyeceğini belirler.",
   docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-  },
+const uav = viewer.entities.add({
+  name: "İHA-1",
+  position: flight.position,
+  orientation: new Cesium.VelocityOrientationProperty(flight.position),
+  trackingReferenceFrame: Cesium.TrackingReferenceFrame.AUTODETECT,
+  model: { uri: "models/CesiumDrone.glb", minimumPixelSize: 64 },
+  path: { leadTime: 0, trailTime: 40, width: 3, material: Cesium.Color.YELLOW },
+  // Takip başladığında kamera İHA'nın 60 m arkasında ve 25 m yukarısında olsun.
+  viewFrom: new Cesium.Cartesian3(-60, 0, 25),
 });
 
-panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+// Yerde referans için yön işaretleri.
+for (const [text, lon, lat] of [["K", 0, 0.012], ["G", 0, -0.012], ["D", 0.016, 0], ["B", -0.016, 0]]) {
+  viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(29.9406 + lon, 40.8222 + lat, 0),
+    label: { text, font: "bold 28px sans-serif", fillColor: Cesium.Color.WHITE, outlineWidth: 4, style: Cesium.LabelStyle.FILL_AND_OUTLINE },
+  });
+}
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+function track() {
+  // Çerçeve değişikliğinin uygulanması için takip yeniden başlatılır.
+  viewer.trackedEntity = undefined;
+  viewer.trackedEntity = uav;
+}
+track();
+
+const FRAMES = {
+  AUTODETECT: Cesium.TrackingReferenceFrame.AUTODETECT,
+  ENU: Cesium.TrackingReferenceFrame.ENU,
+  INERTIAL: Cesium.TrackingReferenceFrame.INERTIAL,
+  VELOCITY: Cesium.TrackingReferenceFrame.VELOCITY,
+};
+
+panel
+  .section(
+    "Referans çerçevesi",
+    "ENU: kamera kuzeye sabit kalır, İHA dönerken kamera dönmez. VELOCITY: kamera hız vektörüyle döner (arkadan takip). " +
+      "INERTIAL: entity'nin orientation değerini kullanır (burada VelocityOrientationProperty). AUTODETECT: Cesium hıza göre seçer.",
+  )
+  .select("trackingReferenceFrame", FRAMES, "AUTODETECT", (v, k) => {
+    uav.trackingReferenceFrame = v;
+    track();
+    panel.log("trackingReferenceFrame =", k, "| takip yeniden başlatıldı");
+  })
+  .button("Takip et", track)
+  .button("Takibi bırak", () => {
+    viewer.trackedEntity = undefined;
+    panel.log("viewer.trackedEntity = undefined");
+  });
