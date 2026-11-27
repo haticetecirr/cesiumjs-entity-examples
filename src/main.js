@@ -53,3 +53,22 @@ panel
   });
 
 flyHome(viewer, { range: 4000, pitch: -30 });
+
+const count = () => g.positions.getValue().length;
+panel
+  .section(
+    "Yükseklik dizileri",
+    "Her nokta için bir değer içeren diziler. Verilirse positions yüksekliği yerine duvarın alt/üst kenarı bu değerler olur.",
+  )
+  .slider("minimumHeights", { min: 0, max: 500, step: 10, value: 0, hint: "tüm noktalar için, 0 = undefined" }, (v) => {
+    g.minimumHeights = v ? new Array(count()).fill(v) : undefined;
+    panel.log("wall.minimumHeights =", v ? JSON.stringify(g.minimumHeights.getValue()) : "undefined");
+  })
+  .slider("maximumHeights", { min: 0, max: 1000, step: 10, value: 0, hint: "tüm noktalar için, 0 = undefined" }, (v) => {
+    g.maximumHeights = v ? new Array(count()).fill(v) : undefined;
+    panel.log("wall.maximumHeights =", v ? JSON.stringify(g.maximumHeights.getValue()) : "undefined");
+  })
+  .button("Testere dişi maximumHeights", () => {
+    g.maximumHeights = Array.from({ length: count() }, (_, i) => (i % 2 ? 600 : 200));
+    panel.log("wall.maximumHeights =", JSON.stringify(g.maximumHeights.getValue()));
+  });
