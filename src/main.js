@@ -45,3 +45,7 @@ panel
   });
 
 flyHome(viewer, { range: 2200, pitch: -25 });
+
+panel
+  .section("Yükseklik referansı", "Merkez 200 m'de. CLAMP_TO_GROUND merkezi yere indirir.")
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "cylinder"));
