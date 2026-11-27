@@ -1,39 +1,51 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import { DISTANCE_DISPLAY, HEIGHT_REFERENCE, SHADOW_MODE } from "./common/options.js";
+import { surfaceMaterials } from "./common/materials.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.box → BoxGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/BoxGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.box",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>BoxGraphics</code>: entity'nin <code>position</code> değerini merkez alan bir kutu çizer. " +
+    "Boyutlar metre cinsindendir. Örnekte bir hangar binası canlandırılıyor.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/BoxGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const size = { x: 400, y: 250, z: 150 };
+const hangar = viewer.entities.add({
+  name: "Hangar",
+  position: offset(0, 0, 75),
+  box: {
+    show: true,
+    dimensions: new Cesium.Cartesian3(size.x, size.y, size.z),
+    material: Cesium.Color.DODGERBLUE,
   },
 });
+const g = hangar.box;
+
+function updateDimensions() {
+  g.dimensions = new Cesium.Cartesian3(size.x, size.y, size.z);
+  panel.log("box.dimensions =", `Cartesian3(${size.x}, ${size.y}, ${size.z})`);
+}
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel", "dimensions: Cartesian3(x = doğu-batı, y = kuzey-güney, z = yükseklik) metre.")
+  .checkbox("show", true, panel.setter(g, "show", "box"))
+  .slider("dimensions.x", { min: 10, max: 1000, step: 10, value: size.x, hint: "metre" }, (v) => {
+    size.x = v;
+    updateDimensions();
+  })
+  .slider("dimensions.y", { min: 10, max: 1000, step: 10, value: size.y, hint: "metre" }, (v) => {
+    size.y = v;
+    updateDimensions();
+  })
+  .slider("dimensions.z", { min: 10, max: 1000, step: 10, value: size.z, hint: "metre" }, (v) => {
+    size.z = v;
+    updateDimensions();
+  });
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 2000, pitch: -35, heading: 30 });
