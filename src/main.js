@@ -1,39 +1,42 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, createFlight, flyHome, offset } from "./common/index.js";
+import { DISTANCE_DISPLAY } from "./common/options.js";
+import { lineMaterials } from "./common/materials.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.path → PathGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/PathGraphics.html#.ConstructorOptions
 
-const viewer = createViewer();
+const viewer = createViewer({ timeline: true });
+const flight = createFlight(viewer, { duration: 120, multiplier: 5 });
 
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.path",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>PathGraphics</code>: zamana bağlı <code>position</code> değeri olan bir entity'nin geçtiği (ve geçeceği) yolu çizer. " +
+    "Animasyon çalışırken İHA'nın izi görünür. Saat 5x hızda ve döngüde.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/PathGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const uav = viewer.entities.add({
+  id: "iha-1",
+  name: "İHA-1",
+  position: flight.position,
+  orientation: new Cesium.VelocityOrientationProperty(flight.position),
+  model: { uri: "models/CesiumDrone.glb", minimumPixelSize: 48 },
+  path: {
+    show: true,
+    leadTime: 0,
+    trailTime: 60,
+    width: 4,
+    material: Cesium.Color.YELLOW,
   },
 });
+const g = uav.path;
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel", "leadTime: İHA'nın önündeki (gelecek) kaç saniyelik yol, trailTime: arkasındaki (geçmiş) kaç saniyelik yol çizilsin.")
+  .checkbox("show", true, panel.setter(g, "show", "path"))
+  .slider("leadTime", { min: 0, max: 120, step: 5, value: 0, hint: "saniye" }, panel.setter(g, "leadTime", "path"))
+  .slider("trailTime", { min: 0, max: 120, step: 5, value: 60, hint: "saniye" }, panel.setter(g, "trailTime", "path"));
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 3500, pitch: -45 });
