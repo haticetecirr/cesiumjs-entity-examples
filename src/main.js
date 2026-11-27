@@ -157,3 +157,15 @@ panel
     groundB.polyline.zIndex = 1;
     panel.log("yeşil polyline.zIndex =", v, "| pembe polyline.zIndex = 1");
   });
+
+panel
+  .section("Gölge ve görünürlük mesafesi")
+  .select("shadows", SHADOW_MODE, "DISABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("polyline.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "polyline"))
+  .note("Mesafe koşulunu denemek için fare tekerleğiyle yakınlaşıp uzaklaşın.");
+
+panel.log("Polyline oluşturuldu. Nokta sayısı:", g.positions.getValue().length);
