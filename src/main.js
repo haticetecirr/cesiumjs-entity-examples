@@ -71,3 +71,11 @@ panel
 panel
   .section("Çözünürlük", "ROUNDED köşelerde yay üzerindeki nokta aralığı (radyan). Büyük değerler köşeli yay üretir.")
   .slider("granularity", { min: 0.001, max: 0.5, step: 0.001, value: 0.017 }, panel.setter(g, "granularity", "corridor"));
+
+panel
+  .section("Dolgu ve kenar")
+  .checkbox("fill", true, panel.setter(g, "fill", "corridor"))
+  .select("material", surfaceMaterials(Cesium.Color.TEAL), "Color (yarı saydam)", panel.setter(g, "material", "corridor"))
+  .checkbox("outline", false, panel.setter(g, "outline", "corridor"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "corridor"))
+  .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "corridor"));
