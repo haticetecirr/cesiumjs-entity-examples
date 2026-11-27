@@ -73,3 +73,24 @@ panel
     fleet[1].properties.batarya = v;
     panel.log("iha-2.properties.batarya =", v);
   });
+
+panel
+  .section("PropertyBag işlemleri")
+  .button('addProperty("irtifaLimiti", 120)', () => {
+    const bag = fleet[0].properties;
+    if (bag.hasProperty("irtifaLimiti")) return panel.log("iha-1 zaten irtifaLimiti'ne sahip.");
+    bag.addProperty("irtifaLimiti", 120);
+    panel.log("iha-1.properties.addProperty('irtifaLimiti', 120) → propertyNames:", bag.propertyNames.join(", "));
+  })
+  .button('hasProperty("irtifaLimiti")', () => {
+    panel.log("iha-1.properties.hasProperty('irtifaLimiti') →", fleet[0].properties.hasProperty("irtifaLimiti"));
+  })
+  .button('removeProperty("irtifaLimiti")', () => {
+    const bag = fleet[0].properties;
+    if (!bag.hasProperty("irtifaLimiti")) return panel.log("Silinecek irtifaLimiti yok.");
+    bag.removeProperty("irtifaLimiti");
+    panel.log("removeProperty sonrası propertyNames:", bag.propertyNames.join(", "));
+  })
+  .button("Tümünü yazdır", () => fleet.forEach(dump));
+
+fleet[0].properties.definitionChanged.addEventListener(() => panel.log("iha-1.properties.definitionChanged tetiklendi"));
