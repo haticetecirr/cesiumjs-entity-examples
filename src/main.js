@@ -90,3 +90,9 @@ panel
   .checkbox("outline", false, panel.setter(g, "outline", "ellipsoid"))
   .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "ellipsoid"))
   .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "ellipsoid"));
+
+panel
+  .section("Çözünürlük", "Küçük değerler köşeli bir şekil üretir. Etkisi en iyi outline açıkken görülür.")
+  .slider("stackPartitions", { min: 2, max: 64, value: 64, hint: "enlem dilimleri" }, panel.setter(g, "stackPartitions", "ellipsoid"))
+  .slider("slicePartitions", { min: 3, max: 64, value: 64, hint: "boylam dilimleri" }, panel.setter(g, "slicePartitions", "ellipsoid"))
+  .slider("subdivisions", { min: 1, max: 128, value: 128, hint: "outline çizgi noktaları" }, panel.setter(g, "subdivisions", "ellipsoid"));
