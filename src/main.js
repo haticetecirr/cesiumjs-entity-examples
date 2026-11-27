@@ -45,3 +45,16 @@ panel
   });
 
 flyHome(viewer, { range: 3500, pitch: -45 });
+
+panel
+  .section(
+    "Yükseklik",
+    "height: elipsin yüksekliği. extrudedHeight verilirse elips o yüksekliğe kadar uzatılarak hacim (silindir) olur.",
+  )
+  .slider("height", { min: 0, max: 1000, step: 10, value: 0, hint: "metre" }, panel.setter(g, "height", "ellipse"))
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "ellipse"))
+  .slider("extrudedHeight", { min: 0, max: 1000, step: 10, value: 0, hint: "0 = undefined" }, (v) => {
+    g.extrudedHeight = v || undefined;
+    panel.log("ellipse.extrudedHeight =", v || "undefined");
+  })
+  .select("extrudedHeightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "extrudedHeightReference", "ellipse"));
