@@ -43,3 +43,29 @@ const custom = addPoint({ id: "iha-001", name: "İHA 001" });
 panel.log('id: "iha-001" → entity.id =', custom.id);
 
 flyHome(viewer, { range: 2500, pitch: -60 });
+
+let inputId = "iha-001";
+panel
+  .section("Koleksiyon işlemleri", "id, entity'yi koleksiyonda bulmak ve silmek için anahtardır.")
+  .text("id", inputId, (v) => (inputId = v.trim()), "aranacak / eklenecek id")
+  .button("getById", () => {
+    const e = viewer.entities.getById(inputId);
+    panel.log(`entities.getById("${inputId}") →`, e ? `bulundu (name: ${e.name})` : "undefined");
+    if (e) viewer.selectedEntity = e;
+  })
+  .button("removeById", () => {
+    const removed = viewer.entities.removeById(inputId);
+    panel.log(`entities.removeById("${inputId}") →`, removed);
+  })
+  .button("Bu id ile yeni entity ekle", () => {
+    try {
+      const e = addPoint({ id: inputId || undefined, name: `Yeni (${inputId || "otomatik"})` });
+      panel.log("Eklendi, entity.id =", e.id);
+    } catch (err) {
+      // Aynı id'den ikinci kez eklenirse Cesium RuntimeError fırlatır.
+      panel.log("HATA:", err.name, "-", err.message);
+    }
+  })
+  .button("Tüm id'leri listele", () => {
+    panel.log("Koleksiyondaki id'ler:", viewer.entities.values.map((e) => e.id).join(", "));
+  });
