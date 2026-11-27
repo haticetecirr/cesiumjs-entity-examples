@@ -1,0 +1,171 @@
+html,
+body,
+#cesiumContainer {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.demo-panel {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 340px;
+  max-height: calc(100% - 60px);
+  overflow-y: auto;
+  background: rgba(24, 28, 36, 0.9);
+  color: #e8eaed;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  font-size: 13px;
+  z-index: 10;
+}
+.demo-panel.is-collapsed .demo-panel__body {
+  display: none;
+}
+.demo-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: sticky;
+  top: 0;
+  background: rgba(24, 28, 36, 0.98);
+}
+.demo-panel__header h1 {
+  margin: 0;
+  font-size: 15px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.demo-panel__toggle {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: inherit;
+  border-radius: 4px;
+  width: 24px;
+  cursor: pointer;
+}
+.demo-panel__body {
+  padding: 4px 12px 12px;
+}
+.demo-panel__desc,
+.demo-section__note {
+  color: #b8bec9;
+  line-height: 1.4;
+  margin: 6px 0;
+}
+.demo-panel__doc a {
+  color: #8ab4f8;
+}
+.demo-section {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  margin: 10px 0 0;
+  padding: 4px 8px 8px;
+}
+.demo-section legend {
+  font-weight: 600;
+  padding: 0 4px;
+  color: #fdd663;
+}
+.demo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+}
+.demo-row__label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.demo-row__label code {
+  font-size: 12px;
+  color: #81c995;
+}
+.demo-row__label small {
+  color: #9aa0a6;
+  font-size: 11px;
+}
+.demo-row__control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.demo-row__control input[type="range"] {
+  width: 120px;
+}
+.demo-row__control output {
+  min-width: 36px;
+  text-align: right;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.demo-row__control select,
+.demo-row__control input[type="text"] {
+  max-width: 170px;
+  background: #2d323c;
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+.demo-button {
+  margin: 6px 6px 0 0;
+  padding: 4px 10px;
+  background: #3c4757;
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.demo-button:hover {
+  background: #4a5a70;
+}
+
+.demo-output {
+  position: absolute;
+  right: 10px;
+  bottom: 40px;
+  width: 420px;
+  max-width: calc(100% - 380px);
+  background: rgba(24, 28, 36, 0.9);
+  color: #e8eaed;
+  border-radius: 8px;
+  font-size: 12px;
+  z-index: 10;
+}
+.demo-output__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+}
+.demo-output__header button {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: inherit;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.demo-output pre {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.demo-output pre:empty::before {
+  content: "Henüz çıktı yok.";
+  color: #9aa0a6;
+}
