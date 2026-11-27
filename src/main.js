@@ -124,3 +124,17 @@ panel
   )
   .button("Yakına git (500 m)", () => flyHome(viewer, { range: 500, pitch: -30, duration: 1 }))
   .button("Uzağa git (12 km)", () => flyHome(viewer, { range: 12000, pitch: -30, duration: 1 }));
+
+viewer.entities.add({
+  name: "Bina",
+  position: offset(0, 150, 150),
+  box: { dimensions: new Cesium.Cartesian3(300, 40, 300), material: Cesium.Color.SLATEGRAY },
+});
+
+panel
+  .section("Görünürlük", "Gri bina etiketin önünde. disableDepthTestDistance etiketin binanın arkasında kalınca da görünmesini sağlar.")
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "label"))
+  .select("disableDepthTestDistance", DEPTH_TEST_DISTANCE, "Varsayılan (undefined)", panel.setter(g, "disableDepthTestDistance", "label"))
+  .button("Binanın arkasından bak", () => flyHome(viewer, { range: 900, pitch: -5, heading: 180, duration: 1 }));
+
+panel.log("Label oluşturuldu. text =", JSON.stringify(g.text.getValue()));
