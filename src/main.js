@@ -92,3 +92,23 @@ panel
   .button("Binanın arkasından bak", () =>
     flyHome(viewer, { range: 900, pitch: -5, heading: 180, duration: 1 }),
   );
+
+// Ekranı ikiye bölen çizgi; splitDirection hangi yarıda çizileceğini belirler.
+viewer.scene.splitPosition = 0.5;
+const splitBar = document.createElement("div");
+splitBar.style.cssText =
+  "position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fdd663;pointer-events:none;display:none;z-index:5";
+document.body.appendChild(splitBar);
+
+panel
+  .section(
+    "Ekran bölme",
+    "viewer.scene.splitPosition = 0.5 (sarı çizgi). LEFT: nokta yalnızca sol yarıda, RIGHT: yalnızca sağ yarıda çizilir.",
+  )
+  .select("splitDirection", SPLIT_DIRECTION, "NONE", (v, k) => {
+    g.splitDirection = v;
+    splitBar.style.display = v === Cesium.SplitDirection.NONE ? "none" : "block";
+    panel.log("point.splitDirection =", k);
+  });
+
+panel.log("Point oluşturuldu. Konum:", uav.position.getValue(Cesium.JulianDate.now()));
