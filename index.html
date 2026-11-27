@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CesiumJS Entity Örnekleri</title>
+    <script>
+      // Cesium'un Workers/Assets dosyalarını yükleyeceği adres (public/cesium).
+      // Sayfa adresine göre çözüldüğü için hem `npm run dev` hem `npm run build` çıktısında çalışır.
+      window.CESIUM_BASE_URL = new URL("./cesium/", document.baseURI).href;
+    </script>
   </head>
   <body>
     <div id="cesiumContainer"></div>
