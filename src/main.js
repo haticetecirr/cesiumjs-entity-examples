@@ -102,3 +102,24 @@ panel
       panel.log("billboard.image = images/sprite.svg | billboard.imageSubRegion =", k);
     },
   );
+
+const pixelOffset = new Cesium.Cartesian2(0, 0);
+
+panel
+  .section("Konumlandırma", "Origin değerleri resmin hangi kenarının kırmızı noktaya hizalanacağını belirler.")
+  .select("horizontalOrigin", HORIZONTAL_ORIGIN, "CENTER", panel.setter(g, "horizontalOrigin", "billboard"))
+  .select("verticalOrigin", VERTICAL_ORIGIN, "CENTER", panel.setter(g, "verticalOrigin", "billboard"))
+  .slider("pixelOffset x", { min: -150, max: 150, value: 0 }, (x) => {
+    pixelOffset.x = x;
+    g.pixelOffset = Cesium.Cartesian2.clone(pixelOffset);
+    panel.log("billboard.pixelOffset =", pixelOffset);
+  })
+  .slider("pixelOffset y", { min: -150, max: 150, value: 0 }, (y) => {
+    pixelOffset.y = y;
+    g.pixelOffset = Cesium.Cartesian2.clone(pixelOffset);
+    panel.log("billboard.pixelOffset =", pixelOffset);
+  })
+  .slider("eyeOffset z", { min: -500, max: 500, step: 10, value: 0, hint: "metre" }, (z) => {
+    g.eyeOffset = new Cesium.Cartesian3(0, 0, z);
+    panel.log("billboard.eyeOffset =", `(0, 0, ${z})`);
+  });
