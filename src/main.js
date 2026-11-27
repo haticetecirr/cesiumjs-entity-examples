@@ -1,39 +1,60 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, HOME, flyHome } from "./common/index.js";
+import {
+  CLASSIFICATION_TYPE,
+  DISTANCE_DISPLAY,
+  HEIGHT_REFERENCE,
+  SHADOW_MODE,
+} from "./common/options.js";
+import { surfaceMaterials } from "./common/materials.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.rectangle → RectangleGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/RectangleGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.rectangle",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>RectangleGraphics</code>: batı/güney/doğu/kuzey sınırlarıyla (derece) tanımlanan coğrafi bir dikdörtgen çizer. " +
+    "Görev/tarama alanı göstermek için kullanılabilir. Entity'nin position değerine ihtiyaç duymaz.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/RectangleGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const size = { w: 0.02, h: 0.012 };
+const rectFor = () =>
+  Cesium.Rectangle.fromDegrees(HOME.lon - size.w / 2, HOME.lat - size.h / 2, HOME.lon + size.w / 2, HOME.lat + size.h / 2);
+
+const area = viewer.entities.add({
+  name: "Tarama alanı",
+  rectangle: {
+    show: true,
+    coordinates: rectFor(),
+    material: Cesium.Color.GREEN.withAlpha(0.5),
   },
 });
+const g = area.rectangle;
+
+const logCoords = () => {
+  const r = g.coordinates.getValue();
+  panel.log(
+    "rectangle.coordinates = Rectangle.fromDegrees(",
+    [r.west, r.south, r.east, r.north].map((v) => Cesium.Math.toDegrees(v).toFixed(4)).join(", "),
+    ")",
+  );
+};
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel", "coordinates: Rectangle (batı, güney, doğu, kuzey). Sınırlar derece olarak verilip radyana çevrilir.")
+  .checkbox("show", true, panel.setter(g, "show", "rectangle"))
+  .slider("genişlik (derece)", { min: 0.002, max: 0.05, step: 0.001, value: size.w, hint: "doğu - batı" }, (v) => {
+    size.w = v;
+    g.coordinates = rectFor();
+    logCoords();
+  })
+  .slider("yükseklik (derece)", { min: 0.002, max: 0.05, step: 0.001, value: size.h, hint: "kuzey - güney" }, (v) => {
+    size.h = v;
+    g.coordinates = rectFor();
+    logCoords();
+  });
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 4000, pitch: -50 });
