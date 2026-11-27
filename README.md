@@ -40,7 +40,7 @@ viewer.entities.add({
 | `outline` | boolean | `false` | açık / kapalı | Enlem/boylam kenar çizgileri. |
 | `outlineColor` | Color | `Color.BLACK` | renk seçici | Kenar rengi. |
 | `outlineWidth` | number | `1.0` | 1 – 10 | Kenar kalınlığı (çoğu platformda 1 ile sınırlı). |
-| `stackPartitions` | number | `64` | 2 – 64 | Enlem yönündeki bölüm sayısı. |
+| `stackPartitions` | number | `64` | 3 – 64 (2 ve altı render hatası verir) | Enlem yönündeki bölüm sayısı. |
 | `slicePartitions` | number | `64` | 3 – 64 | Boylam yönündeki bölüm sayısı. |
 | `subdivisions` | number | `128` | 1 – 128 | Outline halkalarındaki nokta sayısı. |
 | `shadows` | ShadowMode | `DISABLED` | 4 değer | Gölge düşürme/alma. |
@@ -74,4 +74,5 @@ değiştirin; her değişiklik sağ alttaki **Çıktı** kutusuna ve tarayıcı 
 - `maximumCone = 90°` ile küre yere oturan bir kubbeye dönüşür; yer istasyonu haberleşme menzili için uygundur.
 - Clock ve cone açıları birlikte kullanıldığında radar/sensör dilimleri elde edilir. Açılar Cesium'da **radyan** cinsindendir; örnekte `Cesium.Math.toRadians` ile dönüştürülmüştür.
 - `innerRadii` tek başına dışarıdan fark edilmez; kesme açılarıyla birlikte kabuğun iç yüzü görünür hale gelir.
+- `stackPartitions` 3'ün altına indirildiğinde Cesium "An error occurred while rendering" hatası verip çizimi durdurur; bu yüzden kaydırıcı 3'ten başlar.
 - `stackPartitions` ve `slicePartitions` düşürüldükçe küre çokyüzlüye dönüşür; çok sayıda elipsoit çizilirken performans için düşürülebilir.
