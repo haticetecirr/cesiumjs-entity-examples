@@ -1,39 +1,54 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
+import {
+  CLASSIFICATION_TYPE,
+  DISTANCE_DISPLAY,
+  HEIGHT_REFERENCE,
+  SHADOW_MODE,
+} from "./common/options.js";
+import { surfaceMaterials } from "./common/materials.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.polygon → PolygonGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/PolygonGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.polygon",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>PolygonGraphics</code>: köşe noktalarıyla tanımlanan çokgen çizer. Delikli çokgenler " +
+    "<code>PolygonHierarchy</code> ile tanımlanır. Örnek: içinde yasak bölge (delik) olan bir görev alanı.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/PolygonGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+// Farklı yüksekliklere sahip köşeler (perPositionHeight için).
+const outer = [
+  offset(-1000, -700, 100),
+  offset(1000, -700, 300),
+  offset(1300, 500, 500),
+  offset(0, 1100, 300),
+  offset(-1200, 500, 100),
+];
+const hole = [offset(-300, -200, 0), offset(300, -200, 0), offset(300, 300, 0), offset(-300, 300, 0)];
+
+const HIERARCHIES = {
+  "Beşgen": new Cesium.PolygonHierarchy(outer),
+  "Delikli beşgen (holes)": new Cesium.PolygonHierarchy(outer, [new Cesium.PolygonHierarchy(hole)]),
+  "Üçgen": new Cesium.PolygonHierarchy([outer[0], outer[1], outer[3]]),
+};
+
+const area = viewer.entities.add({
+  name: "Görev alanı",
+  polygon: {
+    show: true,
+    hierarchy: HIERARCHIES["Beşgen"],
+    material: Cesium.Color.MEDIUMPURPLE.withAlpha(0.6),
   },
 });
+const g = area.polygon;
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel", "hierarchy: dış sınır + iç delikler. Düz Cartesian3 dizisi de verilebilir.")
+  .checkbox("show", true, panel.setter(g, "show", "polygon"))
+  .select("hierarchy", HIERARCHIES, "Beşgen", panel.setter(g, "hierarchy", "polygon"));
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+flyHome(viewer, { range: 4500, pitch: -40 });
