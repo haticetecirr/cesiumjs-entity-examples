@@ -101,3 +101,11 @@ panel
     g.textureCoordinates = v;
     panel.log("polygon.textureCoordinates =", k, "(hierarchy = Beşgen)");
   });
+
+panel
+  .section("Dolgu ve kenar")
+  .checkbox("fill", true, panel.setter(g, "fill", "polygon"))
+  .select("material", surfaceMaterials(Cesium.Color.MEDIUMPURPLE), "Color (yarı saydam)", panel.setter(g, "material", "polygon"))
+  .checkbox("outline", false, panel.setter(g, "outline", "polygon"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "polygon"))
+  .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "polygon"));
