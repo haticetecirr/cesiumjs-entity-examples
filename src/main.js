@@ -1,39 +1,45 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, flyHome } from "./common/index.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.id
+// https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.id",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
+    "<code>id</code> (string): entity'nin koleksiyon içindeki benzersiz kimliği. Verilmezse Cesium otomatik bir GUID üretir. " +
+    "Görsel bir etkisi yoktur; sonuçlar Çıktı kutusunda ve konsolda gösterilir.",
   docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-  },
-});
+let slot = 0;
+function addPoint(options) {
+  const east = (slot % 5) * 300 - 600;
+  const north = Math.floor(slot / 5) * -300 + 300;
+  slot++;
+  const entity = viewer.entities.add({
+    ...options,
+    position: offset(east, north, 0),
+    point: { pixelSize: 14, color: Cesium.Color.ORANGE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
+    label: {
+      text: options.id ?? "(otomatik id)",
+      font: "13px monospace",
+      pixelOffset: new Cesium.Cartesian2(0, -22),
+      showBackground: true,
+    },
+  });
+  // Etiketi otomatik üretilen id ile güncelle.
+  entity.label.text = entity.id;
+  return entity;
+}
 
-panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+// 1) id verilmeden: Cesium GUID üretir.
+const auto = addPoint({ name: "Otomatik id" });
+panel.log("id verilmedi → otomatik GUID:", auto.id);
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+// 2) Özel id ile: sistemde anlamlı bir anahtar (ör. İHA seri numarası).
+const custom = addPoint({ id: "iha-001", name: "İHA 001" });
+panel.log('id: "iha-001" → entity.id =', custom.id);
+
+flyHome(viewer, { range: 2500, pitch: -60 });
