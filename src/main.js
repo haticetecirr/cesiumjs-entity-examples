@@ -98,3 +98,26 @@ panel
     panel.log("setInterpolationOptions →", k);
   })
   .button("Şu anki konumu yazdır", () => logPosition(`position.getValue(${Cesium.JulianDate.toIso8601(viewer.clock.currentTime, 0)})`));
+
+const center = deg(HOME.lon, HOME.lat, 0);
+const enu = Cesium.Transforms.eastNorthUpToFixedFrame(center);
+const callbackPosition = new Cesium.CallbackPositionProperty((time, result) => {
+  // Saatten bağımsız, gerçek zamana göre 400 m yarıçaplı daire.
+  const a = (Date.now() / 1000) * 0.5;
+  const local = new Cesium.Cartesian3(400 * Math.cos(a), 400 * Math.sin(a), 200);
+  return Cesium.Matrix4.multiplyByPoint(enu, local, result ?? new Cesium.Cartesian3());
+}, false);
+
+panel
+  .section(
+    "Hesaplanan konum",
+    "CallbackPositionProperty: konum her karede bir fonksiyonla hesaplanır (ör. canlı telemetri, simülasyon).",
+  )
+  .button("CallbackPositionProperty (daire)", () => {
+    uav.position = callbackPosition;
+    panel.log("position = CallbackPositionProperty (400 m yarıçaplı daire, 200 m irtifa)");
+  })
+  .button("position = undefined", () => {
+    uav.position = undefined;
+    panel.log("position = undefined → konuma bağlı graphics (point, label) çizilmez");
+  });
