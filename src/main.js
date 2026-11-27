@@ -80,3 +80,11 @@ panel
     panel.log("rectangle.stRotation =", `${d}°`);
   })
   .slider("granularity", { min: 0.0005, max: 0.05, step: 0.0005, value: 0.0175, hint: "radyan" }, panel.setter(g, "granularity", "rectangle"));
+
+panel
+  .section("Dolgu ve kenar")
+  .checkbox("fill", true, panel.setter(g, "fill", "rectangle"))
+  .select("material", surfaceMaterials(Cesium.Color.GREEN), "Color (yarı saydam)", panel.setter(g, "material", "rectangle"))
+  .checkbox("outline", false, panel.setter(g, "outline", "rectangle"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "rectangle"))
+  .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "rectangle"));
