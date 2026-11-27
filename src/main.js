@@ -78,3 +78,7 @@ panel
     g.innerRadii = new Cesium.Cartesian3(50, 50, 50);
     panel.log("clock: -30°…30°, cone: 45°…90°, innerRadii: 50 → radar dilimi");
   });
+
+panel
+  .section("Yükseklik referansı")
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "ellipsoid"));
