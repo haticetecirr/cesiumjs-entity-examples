@@ -66,6 +66,8 @@ export function createViewer(options = {}) {
     fullscreenButton: false,
   });
 
+  // Zaman çizelgesi açıkken panel sol alttaki animasyon widget'ının üstünde bitsin.
+  document.body.classList.toggle("has-timeline", timeline);
   // Ekran görüntüsü alabilmek için çizim tamponunu koru.
   viewer.scene.preserveDrawingBuffer = true;
   // Hata ayıklamayı kolaylaştırmak için konsoldan erişilebilir olsun.
