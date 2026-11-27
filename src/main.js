@@ -73,3 +73,23 @@ panel
     viewer.scene.verticalExaggeration = v;
     panel.log("scene.verticalExaggeration =", v);
   });
+
+panel
+  .section(
+    "Animasyon ve yükleme",
+    "runAnimations: modeldeki glTF animasyonlarını (pervaneler) oynatır. clampAnimations: animasyon süresi dışındaki " +
+      "zamanlarda son kareyi tutar. incrementallyLoadTextures yalnızca ilk yüklemede etkilidir (dokular model görünür olduktan sonra yüklenir).",
+  )
+  .checkbox("runAnimations", true, panel.setter(g, "runAnimations", "model"))
+  .checkbox("clampAnimations", true, panel.setter(g, "clampAnimations", "model"))
+  .checkbox("incrementallyLoadTextures", true, (v) => {
+    g.incrementallyLoadTextures = v;
+    // Etkisini görmek için model yeniden yüklenir.
+    const uri = g.uri.getValue();
+    g.uri = `${uri.split("?")[0]}?reload=${Date.now()}`;
+    panel.log("model.incrementallyLoadTextures =", v, "(model yeniden yüklendi)");
+  })
+  .checkbox("viewer.clock.shouldAnimate", true, (v) => {
+    viewer.clock.shouldAnimate = v;
+    panel.log("viewer.clock.shouldAnimate =", v);
+  });
