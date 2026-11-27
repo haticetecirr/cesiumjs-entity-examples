@@ -51,3 +51,8 @@ panel
   });
 
 flyHome(viewer, { range: 1500, pitch: -30 });
+
+panel
+  .section("Kenar çizgisi")
+  .color("outlineColor", "#ffffff", panel.setter(g, "outlineColor", "point"))
+  .slider("outlineWidth", { min: 0, max: 15, value: 0, hint: "piksel" }, panel.setter(g, "outlineWidth", "point"));
