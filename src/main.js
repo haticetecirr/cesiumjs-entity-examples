@@ -1,39 +1,50 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, offset, HOME } from "./common/index.js";
+import { DISTANCE_DISPLAY, HEIGHT_REFERENCE, SHADOW_MODE } from "./common/options.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.model → ModelGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/ModelGraphics.html#.ConstructorOptions
 
-const viewer = createViewer();
+const viewer = createViewer({ timeline: true });
+viewer.clock.shouldAnimate = true; // runAnimations'ın görünmesi için saat çalışmalı.
 
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.model",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>ModelGraphics</code>: entity'nin <code>position</code> (ve varsa <code>orientation</code>) değerinde bir glTF 3B modeli çizer. " +
+    "Örnekte CesiumDrone İHA modeli kullanılıyor.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/ModelGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const MODELS = {
+  "İHA (CesiumDrone.glb)": "models/CesiumDrone.glb",
+  "Kamyon (CesiumMilkTruck.glb)": "models/CesiumMilkTruck.glb",
+};
+
+const position = offset(0, 0, 30);
+const drone = viewer.entities.add({
+  name: "İHA modeli",
+  position,
+  orientation: Cesium.Transforms.headingPitchRollQuaternion(position, new Cesium.HeadingPitchRoll(0, 0, 0)),
+  model: {
+    show: true,
+    uri: MODELS["İHA (CesiumDrone.glb)"],
+    scale: 1.0,
   },
 });
+const g = drone.model;
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel")
+  .checkbox("show", true, panel.setter(g, "show", "model"))
+  .select("uri", MODELS, "İHA (CesiumDrone.glb)", panel.setter(g, "uri", "model"), ".glb / .gltf adresi")
+  .slider("scale", { min: 0.1, max: 10, step: 0.1, value: 1 }, panel.setter(g, "scale", "model"));
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+function lookAtModel(range = 12, heading = 45, pitch = -20) {
+  viewer.camera.lookAt(
+    position,
+    new Cesium.HeadingPitchRange(Cesium.Math.toRadians(heading), Cesium.Math.toRadians(pitch), range),
+  );
+  viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+}
+lookAtModel();
