@@ -68,3 +68,8 @@ panel
   .select("shape", SHAPES, "Daire (r = 60 m)", panel.setter(g, "shape", "polylineVolume"), "Cartesian2[] kesit");
 
 flyHome(viewer, { range: 4000, pitch: -30 });
+
+panel
+  .section("Köşeler ve çözünürlük", "cornerType hattın kırıldığı noktalardaki biçimi belirler.")
+  .select("cornerType", CORNER_TYPE, "ROUNDED", panel.setter(g, "cornerType", "polylineVolume"))
+  .slider("granularity", { min: 0.001, max: 0.5, step: 0.001, value: 0.017, hint: "radyan" }, panel.setter(g, "granularity", "polylineVolume"));
