@@ -106,3 +106,7 @@ panel
   })
   .select("horizontalOrigin", HORIZONTAL_ORIGIN, "CENTER", panel.setter(g, "horizontalOrigin", "label"))
   .select("verticalOrigin", VERTICAL_ORIGIN, "CENTER", panel.setter(g, "verticalOrigin", "label"));
+
+panel
+  .section("Yükseklik referansı", "CLAMP_TO_* seçenekleri etiketi 200 m'den yere indirir.")
+  .select("heightReference", HEIGHT_REFERENCE, "NONE", panel.setter(g, "heightReference", "label"));
