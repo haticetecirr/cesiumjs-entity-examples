@@ -71,3 +71,14 @@ panel
   .checkbox("outline", false, panel.setter(g, "outline", "box"))
   .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "box"))
   .slider("outlineWidth", { min: 1, max: 10, value: 1 }, panel.setter(g, "outlineWidth", "box"));
+
+panel
+  .section("Gölge ve görünürlük", "shadows seçildiğinde sahnede gölgeler (viewer.shadows) de açılır.")
+  .select("shadows", SHADOW_MODE, "DISABLED", (v, k) => {
+    viewer.shadows = v !== Cesium.ShadowMode.DISABLED;
+    g.shadows = v;
+    panel.log("box.shadows =", k, "| viewer.shadows =", viewer.shadows);
+  })
+  .select("distanceDisplayCondition", DISTANCE_DISPLAY, "Her mesafede (undefined)", panel.setter(g, "distanceDisplayCondition", "box"));
+
+panel.log("Box oluşturuldu. dimensions =", g.dimensions.getValue());
