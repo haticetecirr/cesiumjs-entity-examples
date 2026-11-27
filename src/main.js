@@ -70,3 +70,18 @@ panel
     panel.setter(g, "alignedAxis", "billboard"),
     "rotation hangi eksene göre",
   );
+
+panel
+  .section(
+    "Boyut",
+    "width/height verilmezse resmin kendi boyutu kullanılır. sizeInMeters açıkken bu değerler piksel değil metre olur.",
+  )
+  .checkbox("sizeInMeters", false, panel.setter(g, "sizeInMeters", "billboard"))
+  .slider("width", { min: 0, max: 300, step: 4, value: 0, hint: "0 = undefined" }, (v) => {
+    g.width = v || undefined;
+    panel.log("billboard.width =", g.width?.getValue());
+  })
+  .slider("height", { min: 0, max: 300, step: 4, value: 0, hint: "0 = undefined" }, (v) => {
+    g.height = v || undefined;
+    panel.log("billboard.height =", g.height?.getValue());
+  });
