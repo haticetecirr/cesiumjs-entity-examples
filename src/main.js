@@ -1,39 +1,75 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel } from "./common/index.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.tileset → Cesium3DTilesetGraphics
+// https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTilesetGraphics.html#.ConstructorOptions
 
 const viewer = createViewer();
-
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.tileset",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
-  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
+    "<code>Cesium3DTilesetGraphics</code>: bir 3D Tiles veri setini (binalar, nokta bulutu, fotogrametri) entity olarak yükler. " +
+    "Örnekte CesiumJS test verisindeki küçük bir bina tileset'i (Philadelphia yakını) kullanılıyor.",
+  docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTilesetGraphics.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
-  point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+const URIS = {
+  "Yerel örnek (tilesets/sample)": "tilesets/sample/tileset.json",
+  "Aynı örnek, uzak URL (GitHub)":
+    "https://raw.githubusercontent.com/CesiumGS/cesium/main/Specs/Data/Cesium3DTiles/Tilesets/Tileset/tileset.json",
+};
+if (import.meta.env.VITE_CESIUM_ION_TOKEN) {
+  // Token varsa Cesium OSM Buildings (ion asset 96188) da denenebilir.
+  URIS["Cesium OSM Buildings (ion 96188)"] = () => Cesium.IonResource.fromAssetId(96188);
+}
+
+const buildings = viewer.entities.add({
+  name: "Bina tileset'i",
+  tileset: {
+    show: true,
+    uri: URIS["Yerel örnek (tilesets/sample)"],
   },
 });
+const g = buildings.tileset;
 
 panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+  .section("Temel", "uri: tileset.json adresi (URL, yerel yol veya IonResource).")
+  .checkbox("show", true, panel.setter(g, "show", "tileset"))
+  .select("uri", URIS, "Yerel örnek (tilesets/sample)", async (v, k) => {
+    g.uri = await v;
+    panel.log("tileset.uri =", k);
+    // Eski tileset'in kaldırılıp yenisinin oluşması için bir kare bekle.
+    setTimeout(flyToTileset, 500);
+  });
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+// Entity'nin arkasındaki Cesium3DTileset nesnesini bulmak için yardımcı.
+function findTileset() {
+  const list = viewer.scene.primitives;
+  for (let i = 0; i < list.length; i++) {
+    const p = list.get(i);
+    const candidates = p instanceof Cesium.PrimitiveCollection ? [...Array(p.length).keys()].map((j) => p.get(j)) : [p];
+    // Yok edilmiş (uri değişince kaldırılan) veya henüz kökü yüklenmemiş tileset'leri atla.
+    const t = candidates.find((c) => c instanceof Cesium.Cesium3DTileset && !c.isDestroyed() && c.root);
+    if (t) return t;
+  }
+  return undefined;
+}
+
+async function flyToTileset() {
+  // Tileset yüklenene kadar kısa aralıklarla dene.
+  for (let i = 0; i < 50; i++) {
+    const t = findTileset();
+    if (t) {
+      await viewer.zoomTo(t, new Cesium.HeadingPitchRange(0.5, -0.5, 700));
+      return t;
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  panel.log("Tileset bulunamadı (yüklenemedi).");
+  return undefined;
+}
+
+flyToTileset().then((t) => {
+  if (!t) return;
+  panel.log("Tileset yüklendi. asset.version =", t.asset.version, "| tilesetVersion =", t.asset.tilesetVersion);
+});
