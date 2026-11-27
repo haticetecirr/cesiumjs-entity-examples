@@ -73,3 +73,11 @@ panel
   .section("Köşeler ve çözünürlük", "cornerType hattın kırıldığı noktalardaki biçimi belirler.")
   .select("cornerType", CORNER_TYPE, "ROUNDED", panel.setter(g, "cornerType", "polylineVolume"))
   .slider("granularity", { min: 0.001, max: 0.5, step: 0.001, value: 0.017, hint: "radyan" }, panel.setter(g, "granularity", "polylineVolume"));
+
+panel
+  .section("Dolgu ve kenar")
+  .checkbox("fill", true, panel.setter(g, "fill", "polylineVolume"))
+  .select("material", surfaceMaterials(Cesium.Color.STEELBLUE), "Color (düz renk)", panel.setter(g, "material", "polylineVolume"))
+  .checkbox("outline", false, panel.setter(g, "outline", "polylineVolume"))
+  .color("outlineColor", "#000000", panel.setter(g, "outlineColor", "polylineVolume"))
+  .slider("outlineWidth", { min: 1, max: 10, value: 1, hint: "çoğu tarayıcıda 1 ile sınırlı" }, panel.setter(g, "outlineWidth", "polylineVolume"));
