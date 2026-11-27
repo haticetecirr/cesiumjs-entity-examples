@@ -1,39 +1,56 @@
 import * as Cesium from "cesium";
-import { createViewer, createPanel, HOME, deg, flyHome } from "./common/index.js";
+import { createViewer, createPanel, createFlight, deg, HOME, flyHome } from "./common/index.js";
 
-// Ortak başlangıç (main) branch'i: diğer tüm branch'ler buradan türetilir.
-// Her özellik branch'i yalnızca bu dosyayı ve README.md'yi değiştirir.
+// Entity.position
+// https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions
 
-const viewer = createViewer();
+const viewer = createViewer({ timeline: true });
+const flight = createFlight(viewer, { duration: 120, multiplier: 5 });
+viewer.clock.shouldAnimate = false;
 
 const panel = createPanel({
-  title: "CesiumJS Entity Örnekleri",
+  title: "Entity.position",
   description:
-    "Bu, ortak başlangıç branch'idir. Her Entity özelliği için ayrı bir " +
-    "<code>cesium/hatice/&lt;ozellik&gt;</code> branch'i vardır. Listeyi README.md dosyasında bulabilirsiniz.",
+    "<code>position</code> (PositionProperty | Cartesian3 | CallbackPositionProperty): entity'nin dünyadaki konumu. " +
+    "point, label, billboard, model, box, ellipse gibi graphics'ler bu konumda çizilir.",
   docUrl: "https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions",
 });
 
-const entity = viewer.entities.add({
-  name: "Başlangıç noktası",
-  position: deg(HOME.lon, HOME.lat, 0),
+const uav = viewer.entities.add({
+  name: "İHA-1",
+  position: deg(HOME.lon, HOME.lat, 300),
   point: { pixelSize: 14, color: Cesium.Color.RED, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: {
-    text: "Kocaeli Üniversitesi",
-    font: "16px sans-serif",
-    pixelOffset: new Cesium.Cartesian2(0, -24),
-    fillColor: Cesium.Color.WHITE,
-    outlineColor: Cesium.Color.BLACK,
-    outlineWidth: 3,
-    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-  },
+  label: { text: "İHA-1", font: "14px sans-serif", pixelOffset: new Cesium.Cartesian2(0, -22), showBackground: true },
+  path: { leadTime: 0, trailTime: 30, width: 2, material: Cesium.Color.YELLOW },
 });
 
-panel
-  .section("Kurulum kontrolü")
-  .note("Haritada kırmızı bir nokta görüyorsanız Cesium kurulumu doğru çalışıyor demektir.")
-  .button("Noktaya uç", () => flyHome(viewer, { range: 2500, duration: 1.5 }));
+// Konumu boylam/enlem/yükseklik olarak yazdır.
+function logPosition(prefix = "position") {
+  const p = uav.position?.getValue(viewer.clock.currentTime);
+  if (!p) return panel.log(prefix, "= undefined (bu zamanda konum yok)");
+  const c = Cesium.Cartographic.fromCartesian(p);
+  panel.log(
+    `${prefix} →`,
+    `boylam ${Cesium.Math.toDegrees(c.longitude).toFixed(5)}°,`,
+    `enlem ${Cesium.Math.toDegrees(c.latitude).toFixed(5)}°,`,
+    `yükseklik ${c.height.toFixed(1)} m`,
+    `| tür: ${uav.position.constructor.name}`,
+  );
+}
 
-panel.log("Cesium sürümü:", Cesium.VERSION);
-panel.log("Eklenen entity id:", entity.id);
-flyHome(viewer, { range: 2500 });
+panel
+  .section(
+    "Sabit konum (Cartesian3)",
+    "Cartesian3 doğrudan verilir; Cesium onu ConstantPositionProperty'ye çevirir. fromDegrees(boylam, enlem, yükseklik).",
+  )
+  .slider("yükseklik", { min: 0, max: 1000, step: 10, value: 300, hint: "metre" }, (h) => {
+    uav.position = deg(HOME.lon, HOME.lat, h);
+    logPosition(`position = Cartesian3.fromDegrees(${HOME.lon}, ${HOME.lat}, ${h})`);
+  })
+  .slider("boylam kayması", { min: -0.02, max: 0.02, step: 0.001, value: 0, hint: "derece" }, (d) => {
+    uav.position = deg(HOME.lon + d, HOME.lat, 300);
+    logPosition("position (boylam kaydırıldı)");
+  });
+
+flyHome(viewer, { range: 3500, pitch: -40 });
+logPosition();
